@@ -206,7 +206,8 @@ const Morfologia = (() => {
       '<p class="note" id="m-matches" role="status">'+KurzusFajlista.length+' találat</p><ul>'+
       KurzusFajlista.map(s=>'<li data-family="'+escape(s.family)+'" data-heading="'+escape(s.heading)+'"><strong>'+s.number+'. '+
         escape(s.heading)+'</strong><br><small>'+escape([s.order,s.family].filter(Boolean).join(' · '))+'</small>'+
-        s.descriptionOriginal.map(p=>'<p>'+escape(p)+'</p>').join('')+'</li>').join('')+
+        s.descriptionOriginal.map(p=>'<p>'+escape(p)+'</p>').join('')+
+        Jellemzes.speciesProfile(Jellemzes.getSpecies({l:s.heading.split('(')[0].trim(),no:s.number}))+'</li>').join('')+
       '</ul><small>Forrás · '+escape(KurzusFajlista[0].sourceFile)+'</small></details>';
     const data =
       families.map(f=>({name:f.n,desc:f.hu+' · '+f.r,more:f.k.join(' · ')}));
@@ -290,7 +291,7 @@ const Morfologia = (() => {
     const query = fold(root.querySelector('#m-search')?.value ?? '');
     const family = root.querySelector('#m-family')?.value;
     let visible = 0;
-    root.querySelectorAll('.m-catalogue li').forEach(li=>{
+    root.querySelectorAll('.m-catalogue > ul > li').forEach(li=>{
       li.hidden = !fold(li.dataset.heading ?? li.textContent).includes(query) ||
         Boolean(family && li.dataset.family!==family);
       if (!li.hidden) visible++;

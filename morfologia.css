@@ -22,6 +22,14 @@
 .docx-notes input {display:block;width:100%;margin-top:6px}
 .docx-entry[hidden] {display:none}
 .docx-entry p {margin:8px 12px 12px}
+.txt-entry[hidden] {display:none}
+.txt-entry p {margin:8px 12px 12px}
+.family-profile,.species-profile {margin:10px 0}
+.profile-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;padding:0 12px 0 34px}
+.profile-fields > li {padding:8px 10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
+.profile-fields strong {display:block;margin-bottom:4px}
+#mate-morfologia .profile-fields > li {display:list-item;padding:8px 10px}
+.family-profile > p,.species-profile > p {margin:8px 12px}
 .notes-families {font-size:1.2rem;margin:20px 0 8px}
 .pl .origin-tag {display:inline-block;margin:3px 0;background:var(--moss);color:var(--ink);white-space:normal}
 :focus-visible {outline:2px solid var(--leaf);outline-offset:3px}
@@ -58,8 +66,8 @@ nav {grid-template-columns:repeat(4,minmax(0,1fr))}
 #mate-morfologia .m-slides {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
 #mate-morfologia .m-slides figure {margin:0}
 #mate-morfologia .m-slides img {display:block;width:100%;height:auto;border-radius:8px;margin-bottom:8px}
-#mate-morfologia .m-catalogue ul {list-style:none;padding:0}
-#mate-morfologia .m-catalogue li {padding:12px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+#mate-morfologia .m-catalogue > ul {list-style:none;padding:0}
+#mate-morfologia .m-catalogue > ul > li {padding:12px 0;border-bottom:1px solid var(--line);break-inside:avoid}
 @media(max-width:430px){#mate-morfologia .m-controls {grid-template-columns:1fr}}
 @page {size:A4;margin:15mm}
 @media print {
