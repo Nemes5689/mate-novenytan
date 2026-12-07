@@ -17,6 +17,10 @@
 :root[data-theme=dark] {color-scheme:light}
 .cnt.multi {color:var(--ink)}
 .num {background:var(--leaf)}
+.docx-notes h2 {margin-top:0}
+.docx-notes input {display:block;width:100%;margin-top:6px}
+.docx-entry[hidden] {display:none}
+.docx-entry p {margin:8px 12px 12px}
 :focus-visible {outline:2px solid var(--leaf);outline-offset:3px}
 nav {grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
