@@ -17,10 +17,13 @@
 :root[data-theme=dark] {color-scheme:light}
 .cnt.multi {color:var(--ink)}
 .num {background:var(--leaf)}
-.docx-notes h2 {margin-top:0}
+.docx-notes > summary {font-size:1.15rem;font-weight:700}
+.docx-notes-content {padding:0 12px 12px}
 .docx-notes input {display:block;width:100%;margin-top:6px}
 .docx-entry[hidden] {display:none}
 .docx-entry p {margin:8px 12px 12px}
+.notes-families {font-size:1.2rem;margin:20px 0 8px}
+.pl .origin-tag {display:inline-block;margin:3px 0;background:var(--moss);color:var(--ink);white-space:normal}
 :focus-visible {outline:2px solid var(--leaf);outline-offset:3px}
 nav {grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
