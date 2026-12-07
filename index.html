@@ -112,7 +112,7 @@ details.multi{border-color:var(--acc);border-left:5px solid var(--acc)}details.m
 <label class="f" id="lFam">Család<select id="sFam"><option value="">Összes család</option><option value="Pinaceae">Pinaceae</option><option value="Cupressaceae">Cupressaceae</option><option value="Asparagaceae">Asparagaceae</option><option value="Poaceae">Poaceae</option><option value="Crassulaceae">Crassulaceae</option><option value="Vitaceae">Vitaceae</option><option value="Salicaceae">Salicaceae</option><option value="Fabaceae">Fabaceae</option><option value="Rosaceae">Rosaceae</option><option value="Cannabaceae">Cannabaceae</option><option value="Moraceae">Moraceae</option><option value="Fagaceae">Fagaceae</option><option value="Betulaceae">Betulaceae</option><option value="Sapindaceae">Sapindaceae</option><option value="Malvaceae">Malvaceae</option><option value="Brassicaceae">Brassicaceae</option><option value="Polygonaceae">Polygonaceae</option><option value="Caryophyllaceae">Caryophyllaceae</option><option value="Amaranthaceae">Amaranthaceae</option><option value="Solanaceae">Solanaceae</option><option value="Apocynaceae">Apocynaceae</option><option value="Oleaceae">Oleaceae</option><option value="Plantaginaceae">Plantaginaceae</option><option value="Lamiaceae">Lamiaceae</option><option value="Asteraceae">Asteraceae</option><option value="Apiaceae">Apiaceae</option><option value="Adoxaceae">Adoxaceae</option><option value="Papaveraceae">Papaveraceae</option><option value="Berberidaceae">Berberidaceae</option></select></label>
 <label class="f" id="lCnt">Kérdések száma<select id="sCnt"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
 <label class="f" id="lFld" hidden="">Mit párosítasz?<select id="sFld"><option value="tt">Termés</option><option value="vt">Virágzat</option><option value="la">Levélállás</option><option value="bp">Beporzás</option><option value="ef">Életforma</option><option value="f">Család</option></select></label>
-<label class="f" id="lZh" hidden="">ZH feladat<select id="sZh"><option value="morf">Morfológia pótZH</option><option value="1">1. feladat – családtáblázat (17p)</option><option value="2">2. feladat – taxonok sorszáma (18p)</option></select></label>
+<label class="f" id="lZh" hidden="">ZH feladat<select id="sZh"><option value="morf">Morfológia pótZH</option><option value="1">1. feladat – családtáblázat (17p)</option><option value="2">2. feladat – taxonok sorszáma (18p)</option><option value="fogalom">Fogalomgyakorló</option></select></label>
 <label class="f" id="lMk" hidden="">Feladat<select id="sMk"><option value="v">Vaktábra – lenyíló lista</option><option value="t">Vaktábra – begépelés</option><option value="q">Kvíz (jelölt részek + preparátumok)</option></select></label>
 <label class="f" id="lMkp" hidden="">Ábra<select id="sMkp"><option value="">Véletlen ábra</option><option value="p1-03">Növényi sejt</option><option value="p1-06">Hagymatest (Allium cepa)</option><option value="p2-19">Kollaterális nyílt nyaláb</option><option value="p2-20">Zea mays szalmaszár</option><option value="p2-21">Kollaterális zárt nyaláb</option><option value="p2-25">Dorziventrális levél szerkezete</option><option value="p2-27">Unifaciális levél (Iris) metszet</option><option value="p2-31">Tűlevél szerkezete</option><option value="p2-33">Tűlevél: központi henger</option><option value="p3-07">Tilia cordata ág</option><option value="p3-09">Szórt likacsú fatest – évgyűrű</option><option value="p3-22">Prunus avium termés metszet</option><option value="p3-26">Foeniculum vulgare termés metszet</option><option value="p3-28">Foeniculum termésfal</option></select></label>
 <label class="f" id="lNm">Növénynevek<select id="sNm"><option value="b">latin + magyar</option><option value="l">csak latin</option><option value="h">csak magyar</option></select></label>
@@ -127,6 +127,7 @@ details.multi{border-color:var(--acc);border-left:5px solid var(--acc)}details.m
 <script src="docx-fogalomtar.js"></script>
 <script src="jellemzes-adatok.js"></script>
 <script src="jellemzes.js"></script>
+<script src="fogalom-kviz.js"></script>
 <script>
 {
 const FAM=[
@@ -610,6 +611,11 @@ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected
    Morfologia.mount(panel,FAM);
    morphologyMounted = true;
   }
+  save();
+  return;
+ }
+ if (t==='zh' && S.zh==='fogalom') {
+  FogalomKviz.mount($('#out'));
   save();
   return;
  }

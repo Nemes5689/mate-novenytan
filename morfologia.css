@@ -28,6 +28,9 @@
 .profile-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;padding:0 12px 0 34px}
 .profile-fields > li {padding:8px 10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
 .profile-fields strong {display:block;margin-bottom:4px}
+.term-quiz h2 {margin-top:0}
+.term-quiz .opt {white-space:normal;overflow-wrap:anywhere}
+.term-quiz .opt:disabled {cursor:default}
 #mate-morfologia .profile-fields > li {display:list-item;padding:8px 10px}
 .family-profile > p,.species-profile > p {margin:8px 12px}
 .notes-families {font-size:1.2rem;margin:20px 0 8px}
