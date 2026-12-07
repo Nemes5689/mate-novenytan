@@ -148,6 +148,21 @@ const Morfologia = (() => {
   }
 
   const modes = {tanulas:'Tanulás', kartya:'Kártyák', vizsga:'Mini-ZH', ismetles:'Ismétlés'};
+  function ownScore(attempt) {
+    return attempt.results.reduce((sum,row)=>{
+      const q=byId[row.id];
+      if(q.match) return sum+Onertekeles.effective(row.score,q.maxPoints,attempt.selfGrade?.[row.id]);
+      const max=1/q.fields.length;
+      return sum+row.values.reduce((total,value,i)=>
+        total+Onertekeles.effective(value*max,max,attempt.selfGrade?.[q.id+':'+i]),0);
+    },0);
+  }
+
+  function reviewTotals(attempt) {
+    const automatic=attempt.results.reduce((sum,row)=>sum+row.score,0);
+    return Onertekeles.totals(automatic,ownScore(attempt),maximum(attempt.ids));
+  }
+
   function question(q, attempt) {
     const marked = attempt.results?.find(item=>item.id===q.id);
     if(q.match) {
@@ -157,7 +172,7 @@ const Morfologia = (() => {
           (marked ? ' readonly':'')+'>').join('')+'</div>'+
         (marked ? '<p class="m-feedback">'+display(marked.score)+' / '+display(q.maxPoints)+' pont</p><p>'+
           q.match.map(n=>n+'. '+escape(KurzusFajlista.find(s=>s.number===n).heading)).join('<br>')+
-          '</p>'+source(q):'')+'</article>';
+          '</p>'+source(q)+Onertekeles.control(q.id,marked.score,q.maxPoints,attempt.selfGrade?.[q.id]):'')+'</article>';
     }
     return '<article class="card m-question"><h3>'+(q.diagram ? 'Ábrafelismerés' : escape(q.title))+'</h3>'+
       (q.diagram ? diagram(q.diagram) : '')+ q.fields.map((field,i)=>{
@@ -166,7 +181,8 @@ const Morfologia = (() => {
         return '<label class="m-field">'+escape(field.label)+
           '<input class="tx" name="'+q.id+':'+i+'" value="'+escape(value)+'" maxlength="400" autocomplete="off" spellcheck="false"'+(marked?' readonly':'')+'></label>'+
           (marked ? '<p class="m-feedback '+(marked.values[i]===1?'m-good':'m-revise')+'">'+
-            display(marked.values[i]/q.fields.length)+' / '+display(1/q.fields.length)+' pont · '+escape(accepted)+'</p>' : '');
+            display(marked.values[i]/q.fields.length)+' / '+display(1/q.fields.length)+' pont · '+escape(accepted)+'</p>'+
+            Onertekeles.control(q.id+':'+i,marked.values[i]/q.fields.length,1/q.fields.length,attempt.selfGrade?.[q.id+':'+i]) : '');
       }).join('')+(marked ? '<p>'+escape(q.explanation)+'</p>'+source(q) : '')+'</article>';
   }
 
@@ -178,12 +194,10 @@ const Morfologia = (() => {
       '<div class="row"><button class="btn" data-action="mini">Mini-ZH indítása</button><button class="btn alt" data-action="full">Teljes témakör indítása</button>'+
       (state.module===6 ? '<button class="btn alt" data-action="pair">Fajpárosítás · 18 pont</button>' : '')+'</div></div>';
     const marked = attempt.results;
-    const score = marked?.reduce((sum,item) => sum+item.score,0);
-    const max = maximum(attempt.ids);
     const hasPairs = attempt.ids.some(id=>byId[id].match);
     return '<form id="m-exam"><div class="card m-exam-head"><h3 tabindex="-1" id="m-exam-title">'+
       (attempt.kind==='review' ? 'Ismétlő próbálkozás' : 'Önálló próbálkozás')+
-      '</h3>'+(marked ? '<p><strong>'+display(score)+' / '+display(max)+' pont</strong> · '+Math.round(score/max*100)+'%</p>' :
+      '</h3>'+(marked ? '<p id="m-review-score" role="status">'+reviewTotals(attempt)+'</p>' :
         '<p>'+attempt.ids.length+' kérdés · <span id="m-clock"></span></p>')+
       '<button class="btn alt" type="button" data-action="print">Feladatlap nyomtatása</button>'+
       (marked ? ' <button class="btn alt" type="button" data-action="key">Megoldókulcs nyomtatása</button>' : '')+
@@ -232,7 +246,7 @@ const Morfologia = (() => {
         (review.length ? '<ul>'+review.map(id=>'<li>'+escape(byId[id].title)+'</li>').join('')+
           '</ul>'+(state.draft && !state.draft.results ? '<p>Az ismétléshez előbb add be vagy töröld a folyamatban lévő dolgozatot.</p>' : '<button class="btn" data-action="review">Ismétlő mini-ZH</button>') : '<p>A beadott válaszok részpontjaiból áll össze a gyakorlási lista.</p>')+
         '<h3>Legutóbbi eredmények</h3>'+(attempts.length ? '<ul>'+attempts.map(item=>'<li>'+
-          (item.kind==='review'?'Ismétlő':'Önálló')+' · '+display(item.results.reduce((sum,row)=>sum+row.score,0))+' / '+display(maximum(item.ids))+' pont</li>').join('')+'</ul>' : '<p>Még nincs beadott dolgozat.</p>')+'</div>';
+          (item.kind==='review'?'Ismétlő':'Önálló')+' · '+reviewTotals(item)+'</li>').join('')+'</ul>' : '<p>Még nincs beadott dolgozat.</p>')+'</div>';
     } else {
       body = (state.mode==='tanulas' && state.module===4 ? slideGallery() : '')+
         (state.mode==='tanulas' && (state.module===1 || state.module===7) ? catalogue(legacyFamilies) : '')+
@@ -304,6 +318,15 @@ const Morfologia = (() => {
     root = out;
     legacyFamilies = families;
     root.addEventListener('change', event=>{
+      if (event.target.matches('[data-self-grade]')) {
+        const draft=state.draft;
+        (draft.selfGrade ??= {})[event.target.dataset.selfGrade]=event.target.value;
+        const record=state.history.find(item=>item.started===draft.started && item.submittedAt===draft.submittedAt);
+        if (record) record.selfGrade=draft.selfGrade;
+        root.querySelector('#m-review-score').textContent=reviewTotals(draft);
+        persist();
+        return;
+      }
       if (event.target.id==='m-family') { filterCatalogue(); return; }
       if (event.target.id==='m-module') { state.module=Number(event.target.value); state.topic=''; }
       else if (event.target.id==='m-topic') state.topic=event.target.value;

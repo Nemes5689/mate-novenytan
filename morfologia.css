@@ -38,6 +38,9 @@
 .written-comparison > div {padding:8px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}
 .written-comparison p {margin:5px 0 0;white-space:pre-wrap}
 .written-points {display:block;margin-top:8px}
+.self-grade {display:block;margin:6px 0 10px}
+.self-grade select {display:block;max-width:100%;margin-top:4px}
+.self-grade-group {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}
 .written-rating {display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 #mate-morfologia .profile-fields > li {display:list-item;padding:8px 10px}
 .family-profile > p,.species-profile > p {margin:8px 12px}
@@ -85,6 +88,7 @@
   #mate-morfologia[data-print]>:not(form),
   #mate-morfologia[data-print] button,
   #mate-morfologia[data-print] summary,
+  #mate-morfologia[data-print] .self-grade,
   #mate-morfologia[data-print=sheet] .m-feedback,
   #mate-morfologia[data-print=sheet] .m-question>p:not(:first-of-type),
   #mate-morfologia[data-print=sheet] .m-question>small,

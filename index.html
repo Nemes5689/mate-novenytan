@@ -123,6 +123,7 @@ details.multi{border-color:var(--acc);border-left:5px solid var(--acc)}details.m
 </div>
 <script src="kurzus-fajlista.js"></script>
 <script src="morfologia-adatok.js"></script>
+<script src="onertekeles.js"></script>
 <script src="morfologia.js"></script>
 <script src="docx-fogalomtar.js"></script>
 <script src="jellemzes-adatok.js"></script>
@@ -460,7 +461,7 @@ function newT1(){const el=Object.keys(ZH).map(n=>({n,z:zd(n)})).filter(x=>x.z.ge
  T1={F:[{...a,s:s1},{...b,s:s2}],res:[]};renderT1()}
 function inp(id,ph){return '<input class="tx" id="'+id+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(ph||'')+'">'}
 function renderT1(){const pts=k=>k==='ef'?'2×0,5p':k==='hon'?'':'1p';
- $('#out').innerHTML='<div class="card"><div class="bar"><span>1. feladat – egészítsd ki a táblázatot</span><span id="t1s"></span></div>'+T1.F.map((F,fi)=>'<h2 class="zf">'+esc(F.n)+'</h2>'+['rend','ef',...ZK,'hon'].map(k=>{const n=k==='ef'?2:k==='hon'?F.s:1;return '<div class="zrow"><label>'+ZL[k]+' <small>('+(k==='hon'?F.s+'×0,5p':pts(k))+')</small></label><div class="zin">'+Array.from({length:n},(_,j)=>inp('z'+fi+'_'+k+'_'+j,k==='ef'?'pl. MM':k==='hon'?'pl.':'')).join('')+'</div><div class="res" id="r'+fi+'_'+k+'"></div></div>'}).join('')).join('')+'<div class="row"><button class="btn" id="bC1">Ellenőrzés</button><button class="btn alt" id="bN1">Új feladat</button></div><p class="note">A javítás kulcsszavas. Ha szerinted a válaszod jó, koppints a ✗-re, és jónak számít.</p></div>';
+ $('#out').innerHTML='<div class="card"><div class="bar"><span>1. feladat – egészítsd ki a táblázatot</span><span id="t1s"></span></div>'+T1.F.map((F,fi)=>'<h2 class="zf">'+esc(F.n)+'</h2>'+['rend','ef',...ZK,'hon'].map(k=>{const n=k==='ef'?2:k==='hon'?F.s:1;return '<div class="zrow"><label>'+ZL[k]+' <small>('+(k==='hon'?F.s+'×0,5p':pts(k))+')</small></label><div class="zin">'+Array.from({length:n},(_,j)=>inp('z'+fi+'_'+k+'_'+j,k==='ef'?'pl. MM':k==='hon'?'pl.':'')).join('')+'</div><div class="res" id="r'+fi+'_'+k+'"></div></div>'}).join('')).join('')+'<div class="row"><button class="btn" id="bC1">Ellenőrzés</button><button class="btn alt" id="bN1">Új feladat</button></div><p class="note">A javítás kulcsszavas. Ellenőrzés után mezőnként adhatsz saját pontot.</p></div>';
  $('#bC1').onclick=checkT1;$('#bN1').onclick=newT1}
 function checkT1(){T1.res=[];T1.F.forEach((F,fi)=>{const g=id=>$('#z'+fi+'_'+id).value,acc=famCodes(F.n),f=famOf(F.n);
  const add=(k,j,ok,p,model)=>{T1.res.push({fi,k,j,ok,p,model});$('#z'+fi+'_'+k+'_'+j).classList.toggle('ok',ok);$('#z'+fi+'_'+k+'_'+j).classList.toggle('no',!ok)};
@@ -469,10 +470,18 @@ function checkT1(){T1.res=[];T1.F.forEach((F,fi)=>{const g=id=>$('#z'+fi+'_'+id)
  ZK.forEach(k=>add(k,0,kwOk(g(k+'_0'),F.z[k].kw),1,F.z[k].m));
  const used=new Set();for(let j=0;j<F.s;j++){const x=honFind(g('hon_'+j),F.z.hon);const ok=!!x&&!used.has(x.g);if(ok)used.add(x.g);add('hon',j,ok,.5,F.z.hon.slice(0,10).map(h=>h.d).join(', '))}});
  drawT1()}
-function drawT1(){const by={};T1.res.forEach((r,i)=>{(by[r.fi+'_'+r.k]=by[r.fi+'_'+r.k]||[]).push([r,i])});
- Object.entries(by).forEach(([key,rs])=>{$('#r'+key).innerHTML=rs.map(([r,i])=>'<button class="mark '+(r.ok?'ok':'no')+'" data-r="'+i+'">'+(r.ok?'✓':'✗')+'</button>').join('')+'<span>'+esc(rs[0][0].model)+'</span>'});
- document.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{const r=T1.res[+b.dataset.r];r.ok=!r.ok;drawT1()});
- const s=T1.res.reduce((a,r)=>a+(r.ok?r.p:0),0),m=T1.res.reduce((a,r)=>a+r.p,0);$('#t1s').textContent=String(s).replace('.',',')+' / '+String(m).replace('.',',')+' p'}
+function drawT1(){
+ const groups={};
+ for (const row of T1.res) (groups[row.fi+'_'+row.k] ??= []).push(row);
+ for (const [key,rows] of Object.entries(groups)) {
+  $('#r'+key).innerHTML='<div class="self-grade-group">'+rows.map(r=>
+   '<div><span class="pt">'+(r.ok?'✓':'✗')+'</span> '+
+   (rows.length>1 ? (r.j+1)+'. válasz ' : '')+
+   Onertekeles.control(key+'_'+r.j,r.ok?r.p:0,r.p)+'</div>'
+  ).join('')+'</div><span>Megoldás: '+esc(rows[0].model)+'</span>';
+ }
+ Onertekeles.updateLegacy($('#out'),$('#t1s'));
+}
 // ZH 2. feladat: állítások és a rájuk igaz taxonok
 const SS=a=>new Set(a.map(String));
 const hasC=c=>p=>codes(p.ef).includes(c);
@@ -520,9 +529,9 @@ function newT2(){const cand=P.filter(p=>!['Agaricaceae','Polyporaceae'].includes
   if(st.length>=8){T2={tx,st:st.slice(0,8)};return renderT2()}}}
 function renderT2(){const L='abcdefgh';
  $('#out').innerHTML='<div class="card"><div class="bar"><span>2. feladat – írd az állítás mögé azoknak a taxonoknak a sorszámát, amelyekre igaz</span><span id="t2s"></span></div><ol class="taxa">'+T2.tx.map(p=>'<li>'+esc(p.l)+'</li>').join('')+'</ol>'+T2.st.map((x,i)=>'<div class="zrow"><label for="s'+i+'">'+L[i]+') '+esc(x.r.s)+' <span class="boxes">'+'<span></span>'.repeat(x.a.length)+'</span></label><div class="zin"><input class="tx" id="s'+i+'" inputmode="numeric" autocomplete="off" placeholder="pl. 3, 9"></div><div class="res" id="sr'+i+'"></div></div>').join('')+'<div class="row"><button class="btn" id="bC2">Ellenőrzés</button><button class="btn alt" id="bN2">Új feladat</button></div><p class="note">A négyzetek száma megmutatja, hány helyes sorszám kell. Rossz sorszám pontot von le (állításonként legalább 0).</p></div>';
- $('#bC2').onclick=()=>{let s=0,m=0;T2.st.forEach((x,i)=>{const nums=[...new Set(($('#s'+i).value.match(/\d+/g)||[]).map(Number))];const g=nums.filter(n=>x.a.includes(n)).length,b=nums.length-g,pt=Math.max(0,g-b);s+=pt;m+=x.a.length;
+ $('#bC2').onclick=()=>{T2.st.forEach((x,i)=>{const nums=[...new Set(($('#s'+i).value.match(/\d+/g)||[]).map(Number))];const g=nums.filter(n=>x.a.includes(n)).length,b=nums.length-g,pt=Math.max(0,g-b);
   const el=$('#s'+i);el.classList.toggle('ok',pt===x.a.length&&b===0);el.classList.toggle('no',!(pt===x.a.length&&b===0));
-  $('#sr'+i).innerHTML='<span class="pt">'+pt+'/'+x.a.length+'</span><span>Megoldás: '+x.a.map(n=>'<b>'+n+'</b> '+esc(T2.tx[n-1].h)).join(', ')+'</span>'});$('#t2s').textContent=s+' / '+m+' p'};
+  $('#sr'+i).innerHTML='<span class="pt">'+pt+'/'+x.a.length+'</span><span>Megoldás: '+x.a.map(n=>'<b>'+n+'</b> '+esc(T2.tx[n-1].h)).join(', ')+'</span>'+Onertekeles.control('t2-'+i,pt,x.a.length)});Onertekeles.updateLegacy($('#out'),$('#t2s'))};
  $('#bN2').onclick=newT2}
 // Jegyzet
 const GLOSS='<details class="gl"><summary>Virágzat- és terméstípusok (fogalomtár)</summary><div class="fam"><b>Fürtös (nyílt) virágzatok:</b> fürt, füzér, barka, torzsa, tobozka, sátor, ernyő, fejecske, fészek<br><b>Összetett fürtös:</b> kalász (füzéres füzér – pázsitfüvek), buga (füzéres fürt), összetett ernyő (gallér + gallérka), fészkes sátor<br><b>Bogas (zárt) virágzatok:</b> egyes bog, kettősbog (dichasium), bogernyő, forgó, legyező, kunkor, sarló; összetett bogernyő<br><b>Vegyes:</b> kettősbogas füzér (verticillaszter = álörv – ajakosok); serleg (füge)<br><br><b>Termések:</b> tüsző, tüszőcsokor, tüszőtok, hüvely, tok, becő, becőke, bogyó, csonthéjas, csoportos csonthéjas, aszmag, aszmagcsokor, makk, makkocska, kaszat, ikerkaszat, szem, lependék, ikerlependék, papsajt<br><b>A tok nyílása:</b> fogakkal (szegfűfélék), lyukakkal (oroszlánszáj, begónia), kopáccsal (petúnia), fedővel (csalmatok – útifű, porcsin), gólyaorr termés (muskátli), húsos falú tok (paprika)</div></details>';
@@ -550,6 +559,10 @@ $('#out').addEventListener('input',event=>{
  $('#docx-count').textContent=found+' találat';
 });
 $('#out').addEventListener('change',event=>{
+ if(event.target.matches('[data-self-grade]')){
+  Onertekeles.updateLegacy($('#out'),$('#t1s') || $('#t2s'));
+  return;
+ }
  if(event.target.id==='txt-source')Jellemzes.filterCards($('#out'));
 });
 function renderNotes(){const fams=S.fam?[S.fam]:[...FN,...new Set(P.map(p=>p.f).filter(n=>!FN.includes(n)))];
