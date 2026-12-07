@@ -33,8 +33,6 @@
 .notes-families {font-size:1.2rem;margin:20px 0 8px}
 .pl .origin-tag {display:inline-block;margin:3px 0;background:var(--moss);color:var(--ink);white-space:normal}
 :focus-visible {outline:2px solid var(--leaf);outline-offset:3px}
-nav {grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #mate-morfologia .m-hero {
   padding:clamp(20px,5vw,36px);
   margin:12px 0 16px;

@@ -107,13 +107,12 @@ details.multi{border-color:var(--acc);border-left:5px solid var(--acc)}details.m
 <button role="tab" data-t="zh" aria-selected="false">ZH</button>
 <button role="tab" data-t="mk" aria-selected="false">Mikroszkóp</button>
 <button role="tab" data-t="nt" aria-selected="false">Jegyzet</button>
-<button role="tab" data-t="morf" aria-selected="false">Morfológia pótZH</button>
 </nav>
 <div class="set" id="set">
 <label class="f" id="lFam">Család<select id="sFam"><option value="">Összes család</option><option value="Pinaceae">Pinaceae</option><option value="Cupressaceae">Cupressaceae</option><option value="Asparagaceae">Asparagaceae</option><option value="Poaceae">Poaceae</option><option value="Crassulaceae">Crassulaceae</option><option value="Vitaceae">Vitaceae</option><option value="Salicaceae">Salicaceae</option><option value="Fabaceae">Fabaceae</option><option value="Rosaceae">Rosaceae</option><option value="Cannabaceae">Cannabaceae</option><option value="Moraceae">Moraceae</option><option value="Fagaceae">Fagaceae</option><option value="Betulaceae">Betulaceae</option><option value="Sapindaceae">Sapindaceae</option><option value="Malvaceae">Malvaceae</option><option value="Brassicaceae">Brassicaceae</option><option value="Polygonaceae">Polygonaceae</option><option value="Caryophyllaceae">Caryophyllaceae</option><option value="Amaranthaceae">Amaranthaceae</option><option value="Solanaceae">Solanaceae</option><option value="Apocynaceae">Apocynaceae</option><option value="Oleaceae">Oleaceae</option><option value="Plantaginaceae">Plantaginaceae</option><option value="Lamiaceae">Lamiaceae</option><option value="Asteraceae">Asteraceae</option><option value="Apiaceae">Apiaceae</option><option value="Adoxaceae">Adoxaceae</option><option value="Papaveraceae">Papaveraceae</option><option value="Berberidaceae">Berberidaceae</option></select></label>
 <label class="f" id="lCnt">Kérdések száma<select id="sCnt"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
 <label class="f" id="lFld" hidden="">Mit párosítasz?<select id="sFld"><option value="tt">Termés</option><option value="vt">Virágzat</option><option value="la">Levélállás</option><option value="bp">Beporzás</option><option value="ef">Életforma</option><option value="f">Család</option></select></label>
-<label class="f" id="lZh" hidden="">ZH feladat<select id="sZh"><option value="1">1. feladat – családtáblázat (17p)</option><option value="2">2. feladat – taxonok sorszáma (18p)</option></select></label>
+<label class="f" id="lZh" hidden="">ZH feladat<select id="sZh"><option value="morf">Morfológia pótZH</option><option value="1">1. feladat – családtáblázat (17p)</option><option value="2">2. feladat – taxonok sorszáma (18p)</option></select></label>
 <label class="f" id="lMk" hidden="">Feladat<select id="sMk"><option value="v">Vaktábra – lenyíló lista</option><option value="t">Vaktábra – begépelés</option><option value="q">Kvíz (jelölt részek + preparátumok)</option></select></label>
 <label class="f" id="lMkp" hidden="">Ábra<select id="sMkp"><option value="">Véletlen ábra</option><option value="p1-03">Növényi sejt</option><option value="p1-06">Hagymatest (Allium cepa)</option><option value="p2-19">Kollaterális nyílt nyaláb</option><option value="p2-20">Zea mays szalmaszár</option><option value="p2-21">Kollaterális zárt nyaláb</option><option value="p2-25">Dorziventrális levél szerkezete</option><option value="p2-27">Unifaciális levél (Iris) metszet</option><option value="p2-31">Tűlevél szerkezete</option><option value="p2-33">Tűlevél: központi henger</option><option value="p3-07">Tilia cordata ág</option><option value="p3-09">Szórt likacsú fatest – évgyűrű</option><option value="p3-22">Prunus avium termés metszet</option><option value="p3-26">Foeniculum vulgare termés metszet</option><option value="p3-28">Foeniculum termésfal</option></select></label>
 <label class="f" id="lNm">Növénynevek<select id="sNm"><option value="b">latin + magyar</option><option value="l">csak latin</option><option value="h">csak magyar</option></select></label>
@@ -323,8 +322,12 @@ const tok=s=>new Set(String(s).toLowerCase().split(/[^a-záéíóöőúüű0-9]+
 const overlap=(a,b)=>{const A=tok(a);for(const w of tok(b))if(A.has(w))return true;return false};
 function pickD(cands,n,correct,useOverlap){const out=[],seen=new Set([correct]);for(const c of sh(cands)){if(seen.has(c))continue;if(useOverlap&&(overlap(c,correct)||out.some(o=>overlap(o,c))))continue;seen.add(c);out.push(c);if(out.length===n)break}return out}
 const codes=s=>String(s||'').split(/[,\s()]+/).filter(Boolean);
-let S={tab:'morf',fam:'',cnt:'10',nm:'b',fld:'tt',zh:'1'};
+let S={tab:'zh',fam:'',cnt:'10',nm:'b',fld:'tt',zh:'morf'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('nvt2')||'{}'))}catch(e){}
+if (S.tab==='morf') {
+ S.tab='zh';
+ S.zh='morf';
+}
 const save=()=>{try{localStorage.setItem('nvt2',JSON.stringify(S))}catch(e){}};
 const nm=p=>S.nm==='l'?p.l:S.nm==='h'?p.h:p.l+' ('+p.h+')';
 const famOf=n=>FAM.find(f=>f.n===n);
@@ -593,15 +596,15 @@ function fillFam(){const extra=S.tab==='fam'?[]:[...new Set(P.map(p=>p.f).filter
 const vis=(id,on)=>{$(id).hidden=!on};
 let morphologyMounted = false;
 function go(){
- const morphology = S.tab==='morf';
+ const morphology = S.tab==='zh' && S.zh==='morf';
  const panel = $('#mate-morfologia');
  panel.hidden = !morphology;
  $('#out').hidden = morphology;
- $('#set').hidden = morphology;
- $('#set').style.display = morphology ? 'none' : '';
  $('.legend').hidden = morphology;
+document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+ fillFam();const t=S.tab;vis('#lFam',t!=='zh'&&t!=='mk');vis('#lCnt',t==='fam'||t==='pl'||(t==='mk'&&S.mk==='q'));vis('#lFld',t==='mt');vis('#lZh',t==='zh');vis('#lNm',t!=='zh'&&t!=='mk');vis('#lMk',t==='mk');vis('#lMkp',t==='mk');
+
  if (morphology) {
-  document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-selected',button.dataset.t==='morf'));
   if (morphologyMounted) Morfologia.render();
   else {
    Morfologia.mount(panel,FAM);
@@ -610,8 +613,6 @@ function go(){
   save();
   return;
  }
-document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
- fillFam();const t=S.tab;vis('#lFam',t!=='zh'&&t!=='mk');vis('#lCnt',t==='fam'||t==='pl'||(t==='mk'&&S.mk==='q'));vis('#lFld',t==='mt');vis('#lZh',t==='zh');vis('#lNm',t!=='zh'&&t!=='mk');vis('#lMk',t==='mk');vis('#lMkp',t==='mk');
  if(t==='mt')startMatch();else if(t==='nt')renderNotes();else if(t==='zh'){S.zh==='2'?newT2():newT1()}else if(t==='mk'){S.mk==='q'?start():newMK()}else start();save()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;go()});
 sF.onchange=()=>{S.fam=sF.value;go()};
