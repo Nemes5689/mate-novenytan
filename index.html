@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Növényismeret gyakorló teszt</title>
+
+
+<style>
+/* VOICE: nyugodt, tanulós, vizsgára készítő
+   IDEA: herbáriumi határozókártya – egy kártya, egy kérdés
+   PICTURE: maga a kvízkártya / párosító tábla, felül
+   COLOUR: levélzöld uralkodó, mohazöld háttérmezők, körömvirág-sárga kiemelés
+   TYPE: Familjen Grotesk címek, Inter szöveg; LAYOUT: egy oszlop, max 760px, mobilon teljes szélesség */
+:root{color-scheme:light dark;--bg:light-dark(#f6f9f3,#0e1811);--ink:light-dark(#13261a,#e5efe2);--mut:light-dark(#4f6656,#9fb5a5);--leaf:light-dark(#1f5c34,#86cf99);--moss:light-dark(#e3eedb,#18291d);--card:light-dark(#ffffff,#132119);--line:light-dark(#cfdfc8,#2a4231);--acc:#e8a317;--good:light-dark(#1d7f45,#6fd39a);--goodbg:light-dark(#e1f4e8,#173a25);--bad:light-dark(#b8322a,#ff8a7a);--badbg:light-dark(#fbe6e3,#3d1d1a);--multi:light-dark(#fdeec4,#3b2f0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header svg{flex:none}
+h1{font-size:clamp(24px,5vw,34px);text-wrap:balance}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:var(--moss);padding:5px;border-radius:14px;margin-bottom:14px}
+nav button{border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--leaf);color:var(--bg)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+select{font:16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 2px 0 var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin-bottom:10px;gap:10px}
+.prog{height:6px;background:var(--moss);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--moss);color:var(--leaf);padding:3px 9px;border-radius:99px}
+.q{font:700 clamp(19px,3.6vw,24px)/1.25 "Familjen Grotesk",sans-serif;margin:10px 0 6px;text-wrap:balance}
+.desc{background:var(--moss);border-radius:12px;padding:12px 14px;margin:8px 0 4px;font-size:15px}
+.desc b{color:var(--leaf)}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{text-align:left;font:500 16px/1.35 Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--leaf)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
+.fb.ok{background:var(--goodbg)}.fb.no{background:var(--badbg)}
+.fb strong{display:block;margin-bottom:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--leaf);color:var(--bg);cursor:pointer}
+.btn.alt{background:var(--moss);color:var(--ink)}
+.big{font:700 clamp(44px,10vw,64px)/1 "Familjen Grotesk",sans-serif;color:var(--leaf)}
+.mt{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;margin-top:12px}
+.mt .col{display:grid;gap:8px;align-content:start}
+.mi{font:500 14px/1.3 Inter,sans-serif;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;min-height:48px;cursor:pointer}
+.mi.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.mi.done{background:var(--goodbg);border-color:var(--good);cursor:default}
+.mi.err{animation:sh .35s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.mi.err{animation:none}.prog i{transition:none}}
+.mi .n{display:block;font-size:11px;color:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style-position:inside}
+summary small{font-weight:400;color:var(--mut)}
+.fam{padding:0 14px 14px;font-size:15px}
+.fam ul{margin:6px 0 10px;padding-left:20px}
+.pl{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.pl b{color:var(--leaf)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+.legend{font-size:13px;color:var(--mut);margin-top:10px}
+[hidden]{display:none!important}
+.card>.zoom{position:sticky;top:0;z-index:3;box-shadow:0 6px 12px -6px #0006}.zoom{overflow:auto;border-radius:12px;margin:8px 0;cursor:zoom-in;background:#000}.zoom img{display:block;width:100%}.zoom.big{cursor:zoom-out;max-height:80vh}.zoom.big img{width:220%;max-width:none}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#be1e1e;color:#fff;font-weight:700;font-size:15px}
+figure.ph{margin:12px 0 0}figure.ph img{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:12px;background:var(--moss)}figure.ph figcaption{font-size:12px;color:var(--mut);margin-top:4px}figure.ph.sm img{max-height:180px;max-width:260px}
+.zf{font-size:22px;margin:18px 0 4px;color:var(--leaf)}
+.zrow{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.zrow label{font-weight:600;font-size:15px}.zrow small{font-weight:400;color:var(--mut)}
+.zin{display:flex;gap:6px;flex-wrap:wrap}
+input.tx{font:16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;flex:1 1 140px;width:100%}
+input.tx:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input.tx.ok,select.ok{border-color:var(--good);background:var(--goodbg)}input.tx.no,select.no{border-color:var(--bad);background:var(--badbg)}
+.res{font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.res:empty{display:none}
+.mark{min-width:40px;min-height:36px;border-radius:9px;border:0;font:700 16px Inter,sans-serif;cursor:pointer}
+.mark.ok{background:var(--goodbg);color:var(--good)}.mark.no{background:var(--badbg);color:var(--bad)}
+.pt{font-weight:700;background:var(--moss);border-radius:7px;padding:2px 8px}
+.taxa{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 14px;font-style:italic;background:var(--moss);border-radius:12px;padding:12px 12px 12px 36px;margin:4px 0 8px}
+.boxes span{display:inline-block;width:16px;height:16px;border:1.5px solid var(--mut);margin-left:3px;vertical-align:-2px;border-radius:3px}
+.mrow{display:grid;gap:5px;padding:10px 0;border-top:1px solid var(--line)}.mrow label{font-weight:600;font-size:15px}.mrow select{width:100%}
+.mrow .n,.pl .n{color:var(--mut);font-weight:400}.sol{font-size:14px}.sol:empty{display:none}.mut{color:var(--mut)}
+.cnt{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--moss);color:var(--mut);vertical-align:1px}
+.cnt.multi{background:var(--acc);color:#2b1d00}
+details.gl{border-color:var(--leaf);border-width:2px}details.gl>summary{color:var(--leaf)}
+details.multi{border-color:var(--acc);border-left:5px solid var(--acc)}details.multi>summary{background:var(--multi);border-radius:9px}
+@media(max-width:600px){.mt{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.mi{font-size:13px;padding:8px}nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:13px;padding:0 2px}}
+</style>
+<link href="morfologia.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="var(--moss)"></circle><path d="M12 32C12 18 22 10 34 10c0 14-8 22-20 22z" fill="var(--leaf)"></path><path d="M13 31L29 15" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"></path><circle cx="31" cy="31" r="4" fill="var(--acc)"></circle></svg>
+<div><h1>Növényismeret – gyakorló teszt</h1><p class="sub">Első félévi anyag · 142 növény · 29 család · ZH-gyakorló · mikroszkóp</p></div>
+</header>
+<nav role="tablist">
+<button role="tab" data-t="fam" aria-selected="true">Családok</button>
+<button role="tab" data-t="pl" aria-selected="false">Növények</button>
+<button role="tab" data-t="mt" aria-selected="false">Párosító</button>
+<button role="tab" data-t="zh" aria-selected="false">ZH</button>
+<button role="tab" data-t="mk" aria-selected="false">Mikroszkóp</button>
+<button role="tab" data-t="nt" aria-selected="false">Jegyzet</button>
+<button role="tab" data-t="morf" aria-selected="false">Morfológia pótZH</button>
+</nav>
+<div class="set" id="set">
+<label class="f" id="lFam">Család<select id="sFam"><option value="">Összes család</option><option value="Pinaceae">Pinaceae</option><option value="Cupressaceae">Cupressaceae</option><option value="Asparagaceae">Asparagaceae</option><option value="Poaceae">Poaceae</option><option value="Crassulaceae">Crassulaceae</option><option value="Vitaceae">Vitaceae</option><option value="Salicaceae">Salicaceae</option><option value="Fabaceae">Fabaceae</option><option value="Rosaceae">Rosaceae</option><option value="Cannabaceae">Cannabaceae</option><option value="Moraceae">Moraceae</option><option value="Fagaceae">Fagaceae</option><option value="Betulaceae">Betulaceae</option><option value="Sapindaceae">Sapindaceae</option><option value="Malvaceae">Malvaceae</option><option value="Brassicaceae">Brassicaceae</option><option value="Polygonaceae">Polygonaceae</option><option value="Caryophyllaceae">Caryophyllaceae</option><option value="Amaranthaceae">Amaranthaceae</option><option value="Solanaceae">Solanaceae</option><option value="Apocynaceae">Apocynaceae</option><option value="Oleaceae">Oleaceae</option><option value="Plantaginaceae">Plantaginaceae</option><option value="Lamiaceae">Lamiaceae</option><option value="Asteraceae">Asteraceae</option><option value="Apiaceae">Apiaceae</option><option value="Adoxaceae">Adoxaceae</option><option value="Papaveraceae">Papaveraceae</option><option value="Berberidaceae">Berberidaceae</option></select></label>
+<label class="f" id="lCnt">Kérdések száma<select id="sCnt"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
+<label class="f" id="lFld" hidden="">Mit párosítasz?<select id="sFld"><option value="tt">Termés</option><option value="vt">Virágzat</option><option value="la">Levélállás</option><option value="bp">Beporzás</option><option value="ef">Életforma</option><option value="f">Család</option></select></label>
+<label class="f" id="lZh" hidden="">ZH feladat<select id="sZh"><option value="1">1. feladat – családtáblázat (17p)</option><option value="2">2. feladat – taxonok sorszáma (18p)</option></select></label>
+<label class="f" id="lMk" hidden="">Feladat<select id="sMk"><option value="v">Vaktábra – lenyíló lista</option><option value="t">Vaktábra – begépelés</option><option value="q">Kvíz (jelölt részek + preparátumok)</option></select></label>
+<label class="f" id="lMkp" hidden="">Ábra<select id="sMkp"><option value="">Véletlen ábra</option><option value="p1-03">Növényi sejt</option><option value="p1-06">Hagymatest (Allium cepa)</option><option value="p2-19">Kollaterális nyílt nyaláb</option><option value="p2-20">Zea mays szalmaszár</option><option value="p2-21">Kollaterális zárt nyaláb</option><option value="p2-25">Dorziventrális levél szerkezete</option><option value="p2-27">Unifaciális levél (Iris) metszet</option><option value="p2-31">Tűlevél szerkezete</option><option value="p2-33">Tűlevél: központi henger</option><option value="p3-07">Tilia cordata ág</option><option value="p3-09">Szórt likacsú fatest – évgyűrű</option><option value="p3-22">Prunus avium termés metszet</option><option value="p3-26">Foeniculum vulgare termés metszet</option><option value="p3-28">Foeniculum termésfal</option></select></label>
+<label class="f" id="lNm">Növénynevek<select id="sNm"><option value="b">latin + magyar</option><option value="l">csak latin</option><option value="h">csak magyar</option></select></label>
+</div>
+<main id="out"><div class="card"><div class="bar"><span>1. kérdés / 10</span><span>0 jó</span></div><div class="prog"><i style="width:0%"></i></div><div class="q">Melyik családra jellemző?</div><div class="desc">ikerkaszat termés</div><div class="opts"><button class="opt" data-i="0">Apocynaceae</button><button class="opt" data-i="1">Apiaceae</button><button class="opt" data-i="2">Betulaceae</button><button class="opt" data-i="3">Malvaceae</button></div><div id="fb"></div></div></main>
+<main id="mate-morfologia" hidden></main>
+<p class="legend">Életformák: MM magas fa · M kis fa · N cserje · Ch törpecserje · H évelő · G geofiton · HH vízi-mocsári · TH kétéves · Th egyéves · E fennlakó · N-E kúszócserje · H-E kúszó évelő</p>
+</div>
+<script src="kurzus-fajlista.js"></script>
+<script src="morfologia-adatok.js"></script>
+<script src="morfologia.js"></script>
+<script>
+{
+const FAM=[
+{n:'Pinaceae',hu:'fenyőfélék',r:'Pinales',ef:'MM',v:'– (toboz)',t:'toboz (nincs termés)',la:'szórt vagy csomós',bp:'szél',k:['tűlevelek szórtan vagy csomókban, hosszú-, rövid- vagy törpehajtáson','a porzó 2 pollenzsákot visel','légzsákos pollen','gyantajáratok','a tobozpikkelyen apofízis és umbó']},
+{n:'Cupressaceae',hu:'ciprusfélék',r:'Pinales',ef:'MM, M',v:'– (toboz)',t:'tobozbogyó vagy toboz',la:'keresztben átellenes vagy örvös',bp:'szél',k:['átellenes vagy örvös állású pikkely- vagy tűlevelek','porzópikkelyen 2–6 pollenzsák','összenőtt meddő- és termőpikkely','a termőpikkely elhúsosodhat (tobozbogyó)','a pollen nem légzsákos']},
+{n:'Asparagaceae',hu:'spárgafélék',r:'Asparagales',ef:'G, N',v:'fürt',t:'bogyó',la:'szórt',bp:'rovar',k:['fillokládium (levélszerű szártag)','egyszikű, 3+3 tagú leples virág','gyakori a rizóma, piros bogyótermés (spárga, gyöngyvirág)']},
+{n:'Poaceae',hu:'pázsitfűfélék',r:'Poales',ef:'Th, TH, H',v:'kalász vagy buga',t:'szem',la:'szórt (kétsoros)',bp:'szél',k:['szalmaszár tömör szárcsomókkal','nyitott levélhüvely, nyelvecske és fülecske','virágtakaró helyett pelyva és toklász','redukált virágok füzérkékben, szélbeporzás']},
+{n:'Crassulaceae',hu:'varjúhájfélék (pozsgások)',r:'Saxifragales',ef:'Ch, H',v:'bog',t:'tüszőcsokor',la:'szórt vagy keresztben átellenes',bp:'rovar',k:['pozsgás (szukkulens), pálhátlan levelek','CAM-fotoszintézis','csésze, szirom, porzó, termő száma megegyezik']},
+{n:'Vitaceae',hu:'szőlőfélék',r:'Vitales',ef:'N-E',v:'buga',t:'bogyó',la:'szórt',bp:'rovar',k:['szárkacs a levéllel szemben','tenyeresen tagolt vagy tenyeresen összetett levél, kúszócserjék','sapkaszerűen lehulló szirmok']},
+{n:'Salicaceae',hu:'fűzfafélék',r:'Malpighiales',ef:'MM, M, N',v:'barka',t:'tok',la:'szórt',bp:'szél és rovar',k:['kétlaki, egyivarú fás növények csupasz barkavirágokkal','extraflorális nektárium','szalicin és populin tartalom','puhafa (nyár, fűz)']},
+{n:'Fabaceae',hu:'pillangósvirágúak',r:'Fabales',ef:'MM, N, H',v:'fürt',t:'hüvely',la:'szórt',bp:'rovar',k:['gyökérgümő N₂-kötő baktériumokkal','zigomorf, 5 tagú pillangós virág','monokarp termőtájból hüvelytermés']},
+{n:'Rosaceae',hu:'rózsafélék',r:'Rosales',ef:'M, N, H',v:'bog vagy fürt',t:'alma áltermés, csonthéjas, aszmagcsokor',la:'szórt',bp:'rovar',k:['hipanthium (vacokserleg)','5 tagú aktinomorf virág, legalább 10 porzó','pálhás, szórt állású levelek, változatos termés (alma, csonthéjas, csipke)']},
+{n:'Cannabaceae',hu:'kenderfélék',r:'Rosales',ef:'H-E, MM',v:'füzér, tobozka',t:'makk',la:'keresztben átellenes',bp:'szél',k:['termős virágzat murvalevelei „tobozkát” alkotnak (komló)','horgas kapaszkodószőrök, jobbra csavarodó szár (komló)','4–5 tagú lepel, kétlaki, szélbeporzás']},
+{n:'Moraceae',hu:'eperfafélék',r:'Rosales',ef:'M, MM',v:'füzér vagy barka',t:'makkterméságazat',la:'szórt',bp:'szél és rovar',k:['tejnedves fák terméságazattal (eperfa, füge)','serlegvirágzat (füge)','heterofillia: tagolatlan és karéjos levelek ugyanazon a fán (eperfa)']},
+{n:'Fagaceae',hu:'bükkfafélék',r:'Fagales',ef:'MM',v:'barka',t:'makk',la:'szórt',bp:'szél',k:['fásodó kupacs a makk körül','termős virágok 1–3-asával kupacsban','alsó állású, háromrekeszű magház']},
+{n:'Betulaceae',hu:'nyírfafélék',r:'Fagales',ef:'MM, M, N',v:'barka',t:'makk vagy lependék',la:'szórt',bp:'szél',k:['kétszeresen fűrészes, tagolatlan levelek','porzós barkák lombfakadás előtt nyílnak','a makk körül nem fásodó murva- vagy kupacslevél','égertobozka (fásodó termős barka)']},
+{n:'Sapindaceae',hu:'szappanfafélék',r:'Sapindales',ef:'MM, M',v:'buga vagy bogernyő',t:'ikerlependék vagy tok',la:'keresztben átellenes',bp:'rovar',k:['hasadó ikerlependék (juharok)','szaponin tartalom','keresztben átellenes, tenyeresen tagolt vagy összetett levelek (juhar, vadgesztenye)']},
+{n:'Malvaceae',hu:'mályvafélék',r:'Malvales',ef:'MM, M',v:'bogernyő',t:'tok, makk vagy papsajt',la:'szórt',bp:'rovar',k:['porzószálak csővé (oszloppá) nőnek össze','mellékcsésze (kettős csészekör)','nyálkajáratok (lizigén járatok), csillagszőrök','a virágzat kocsánya repítő murvalevéllel összenőtt (hárs)']},
+{n:'Brassicaceae',hu:'keresztesvirágúak',r:'Brassicales',ef:'Th, TH',v:'fürt',t:'becő vagy becőke',la:'szórt',bp:'rovar',k:['4 csésze és 4 szirom keresztben (keresztes virág)','4 főporzós: A2+4','álválaszfal (replum) a termésben','mustárolaj-glikozidok (csípős íz)']},
+{n:'Polygonaceae',hu:'keserűfűfélék',r:'Caryophyllales',ef:'Th, H, N-E',v:'fürt vagy buga',t:'makk',la:'szórt',bp:'rovar',k:['pálhakürtő (ochrea)','3–6 tagú lepel, amely a termésen is megmarad']},
+{n:'Caryophyllaceae',hu:'szegfűfélék',r:'Caryophyllales',ef:'Th, TH, H, Ch',v:'kettősbog',t:'tok (fogakkal nyíló)',la:'keresztben átellenes',bp:'rovar',k:['duzzadt (bütykös) szárcsomók','kettős bog virágzat (dichasium)','fogakkal nyíló toktermés','keresztben átellenes, tagolatlan, ülő levelek (mécsvirág, tyúkhúr)']},
+{n:'Amaranthaceae',hu:'disznóparéjfélék',r:'Caryophyllales',ef:'Th, TH',v:'buga',t:'makk vagy csalmatok',la:'szórt',bp:'szél',k:['betalain festékanyagok (cékla)','apró, hártyás leples virágok','lisztes szőrzet (libatop)']},
+{n:'Solanaceae',hu:'burgonyafélék',r:'Solanales',ef:'Th, N, G',v:'bog',t:'bogyó vagy tok',la:'szórt',bp:'rovar',k:['5 tagú, forrt, sugaras párta (paprika, paradicsom, burgonya)','sok mag vastag, húsos placentán','alkaloidok (szolanin, kapszaicin)']},
+{n:'Apocynaceae',hu:'meténgfélék',r:'Gentianales',ef:'Ch, N, G',v:'bog',t:'ikertüsző',la:'keresztben átellenes vagy örvös',bp:'rovar',k:['elcsavarodó forrt szirmok','ikertüsző termés','mérgező tejnedv (leánder, selyemkóró)']},
+{n:'Oleaceae',hu:'olajfafélék',r:'Lamiales',ef:'MM, M, N',v:'buga',t:'lependék, tok, bogyó vagy csonthéjas',la:'keresztben átellenes',bp:'rovar',k:['4 tagú forrt párta, csak 2 porzó','fás növények keresztben átellenes levelekkel (kőris, orgona, fagyal)','olajos termésfal és endospermium (olajfa)']},
+{n:'Plantaginaceae',hu:'útifűfélék',r:'Lamiales',ef:'H, Ch',v:'füzér vagy fürt',t:'tok (csalmatok)',la:'szórt vagy tőlevélrózsás',bp:'szél és rovar',k:['tetraciklikus (4 tagú) virág','szélbeporzás (útifű) és kétajkú zigomorf párta (oroszlánszáj) is előfordul','sajátos mirigyszőrök']},
+{n:'Lamiaceae',hu:'ajakosok',r:'Lamiales',ef:'N, H, Ch',v:'kettősbogas füzér (álörv)',t:'makkocska (4 db)',la:'keresztben átellenes',bp:'rovar',k:['négyélű (négyszögletes) szár','kétajkú (ajakos) párta','illóolajos mirigyszőrök','termés: 4 makkocska maradó csészében']},
+{n:'Asteraceae',hu:'fészekvirágzatúak',r:'Asterales',ef:'Th, H, G',v:'fészek',t:'kaszat',la:'szórt',bp:'rovar',k:['fészekvirágzat','csöves és/vagy nyelves virágok','bóbita (pappus) a kaszaton','inulin tartalom']},
+{n:'Apiaceae',hu:'ernyősök',r:'Apiales',ef:'Th, TH, H',v:'összetett ernyő',t:'ikerkaszat',la:'szórt',bp:'rovar',k:['összetett ernyő gallérral és gallérkával','ikerkaszat termés','illóolajjáratok']},
+{n:'Adoxaceae',hu:'pézsmaboglárfélék',r:'Dipsacales',ef:'M, N',v:'bogernyő',t:'benge',la:'keresztben átellenes',bp:'rovar',k:['bengetermés','apró csészecimpák, forrt párta (bodza, ostorménfa)']},
+{n:'Papaveraceae',hu:'mákfélék',r:'Ranunculales',ef:'H, Th',v:'magányos virág',t:'tok',la:'szórt',bp:'rovar',k:['2 csésze + 4 szirom','alkaloidos, narancssárga tejnedv (fecskefű)']},
+{n:'Berberidaceae',hu:'sóskaborbolyafélék',r:'Ranunculales',ef:'N',v:'fürt',t:'bogyó',la:'szórt',bp:'rovar',k:['berberidin – sárga alkaloid a fában','levéltövisek a hosszúhajtáson (borbolya)']}
+];
+// [szám, latin, magyar, család, életforma, virágzat/virág, termés, egyéb, őshonos]
+const PD=[
+[1,'Agaricus bisporus','kétspórás csiperke','Agaricaceae','','','','tönk + kalap, gallér a tönkön; rózsaszínből csokoládébarnává váló lemezek; szaprobionta, termesztett gomba; bazídiospóra',0],
+[2,'Fomes fomentarius','bükkfa-tapló','Polyporaceae','','','','micélium a fában, évelő termőtest, csöves (pórusos) termőréteg; fehérkorhasztó nekrotróf parazita',1],
+[3,'Marchantia polymorpha','csillagos májmoha','Marchantiaceae','','','','villás elágazású dorziventrális teleptest, rhizoidok, rügykosárkák; kétlaki; nedves helyek gyomja',1],
+[4,'Ceratodon purpureus','parázsmoha','Ditrichaceae','','','','fonalas előtelep, párnaszerű gyep, vöröses spóratartó nyél, hegyes-lándzsás levélkék; kétlaki',1],
+[5,'Dryopteris filix-mas','erdei pajzsika','Dryopteridaceae','H','','','csak járulékos gyökerek (unipoláris embrió), gyöktörzs, szárnyasan összetett levél, kerek szóruszok a fonákon',1],
+[6,'Nephrolepis exaltata','szobapáfrány','Oleandraceae','E','','','egyszeresen szárnyasan összetett levél, kerek szórusz, ostorinda; szobanövény',0],
+[7,'Platycerium alcicorne','szarvasagancs-páfrány','Polypodiaceae','E','','','heterofillia: humuszképző és agancsszerű fotoszintetizáló levelek, nagy barna szóruszmezők',0],
+[8,'Ginkgo biloba','ginkófa, páfrányfenyő','Ginkgoaceae','MM','','hosszú kocsányú páros magvak, kettős maghéj','kétlaki, lombhullató; kétkaréjú levél villás, nyitott erezettel; rövid- és hosszúhajtás',0],
+[9,'Pinus nigra','feketefenyő','Pinaceae','MM','','fásodó toboz lekerekített apofízissel','törpehajtáson 2 db, 10 cm-nél hosszabb sötétzöld tű; szürkésfehér, lapokban leváló kéreg',0],
+[10,'Pinus sylvestris','erdei fenyő','Pinaceae','MM','','fásodó toboz rombusz alakú apofízissel, kiálló umbóval','2 db 5–8 cm-es csavarodó, világoszöld tű; a törzs felső részén répaszínű kéreg',1],
+[11,'Larix decidua','vörösfenyő','Pinaceae','MM','','1 év alatt érő, ággal együtt lehulló toboz','lombhullató tűlevelű; rövidhajtáson 20–30 puha tű csomóban',0],
+[12,'Abies nordmanniana','kaukázusi jegenyefenyő','Pinaceae','MM','','15 cm-es vörösbarna toboz kilógó meddőpikkellyel, éretten szétesik','egyesével álló citrusillatú tűk, fonákon 2 viaszcsík; szabályos örvös oldalhajtások',0],
+[13,'Platycladus orientalis','keleti tuja','Cupressaceae','MM','','szarvacskás toboz, szárnyatlan magvak','pikkelylevelű örökzöld; függőleges síkokba rendeződő hajtások; szárazságtűrő',0],
+[14,'Juniperus communis','közönséges boróka','Cupressaceae','M','','sötétkék, 2 év alatt érő tobozbogyó','kétlaki örökzöld; hegyes tűlevelek 3-as örvökben; gin, borovicska',1],
+[15,'Colchicum autumnale','őszi kikerics','Colchicaceae','G','ősszel csak a hosszú lepelcső bújik elő','háromrekeszű tok tavasszal','hagymagumó; kolchicin – erősen mérgező',1],
+[16,'Allium cepa','vöröshagyma','Amaryllidaceae','G','ernyő virágzati buroklevéllel, 3 tagú virágok','tok','hagymatest; hengeres, üreges levél és tőkocsány; illóolaj',0],
+[17,'Asparagus officinalis','közönséges spárga','Asparagaceae','G','apró leples virágok, kétlaki','piros bogyó','rizóma, tavaszi spárgasípok; fillokládium',1],
+[18,'Ruscus aculeatus','szúrós csodabogyó','Asparagaceae','N, G','virág a fillokládiumon, kétlaki','piros bogyó','széles, szúrós csúcsú fillokládium; rizómás örökzöld; védett',1],
+[19,'Convallaria majalis','gyöngyvirág','Asparagaceae','G','egyszerű fürt tőkocsányon, bókoló forrt leplű virágok','piros bogyó','tarack, sarjtelep (polikormon); forrt levélhüvely; mérgező',1],
+[20,'Iris germanica','kék nőszirom','Iridaceae','G','legyező virágzat, lepelszerű bibekaréjok, 3 porzó','háromrekeszű tok alsó állású magházból','vastag gyöktörzs; kard alakú unifaciális levél',0],
+[21,'Phoenix canariensis','kanári datolyapálma','Arecaceae','MM','buga, buroklevél (spatha) védi','bogyó','el nem ágazó törzs; szárnyasan összetett levél, alsó levélkék tövissé módosulnak; kétlaki',0],
+[22,'Typha angustifolia','keskenylevelű gyékény','Typhaceae','HH','hengeres torzsa: alul termős, csúcsán porzós virágok','szőrös szemtermés','gyöktörzses vízi évelő; kb. 1 cm széles levelek légjáratokkal',1],
+[23,'Cyperus alternifolius','vízipálma','Cyperaceae','G','csupasz virágok füzérkékben, szélbeporzás','makk','rizóma; palkaszár hosszú ízközzel; forrt levélhüvely',0],
+[24,'Lolium perenne','angolperje','Poaceae','H','kalász, a füzérkék élükkel fordulnak a tengelyhez','szemtermés','rövid tarack, gyepes; nyírható pázsitok fő növénye, vízigényes',1],
+[25,'Agropyron repens','közönséges tarackbúza','Poaceae','G','kalász, a füzérkék lapjukkal fordulnak a tengelyhez','toklászos szemtermés','hosszú tarackos, nehezen irtható gyom',1],
+[26,'Cynodon dactylon','réti csillagpázsit','Poaceae','G','ibolyás füzérkék ernyőben álló, zsinórszerű füzérekben','szemtermés','hosszú tarack, szárcsomóin járulékos gyökerek; rövid szürkészöld levelek',1],
+[27,'Phragmites australis','nád','Poaceae','G, HH','terebélyes buga','szemtermés','üreges, fásodó nádszár; nyelvecske helyett szőrkoszorú',1],
+[28,'Digitaria sanguinalis','pirók ujjasmuhar','Poaceae','Th','több vékony, lilás kalász szabálytalan csoportban','szúrós, toklászos szemtermés','pillás levéllemez; gyom',1],
+[29,'Calamagrostis epigeios','siska nádtippan','Poaceae','H','felálló buga','toklászos szemtermés','tarackoló, sarjtelepes magas fű; érdes szürkés levél; degradációt jelez',1],
+[30,'Zea mays','kukorica','Poaceae','Th','csúcsi porzós buga (címer), levélhónalji termős torzsa (csuhé, bajusz)','keményítős csupasz szemtermés','pányvázó léggyökerek; tömör szalmaszár; egylaki',0],
+[31,'Triticum aestivum','közönséges búza','Poaceae','Th','négyoldalú kalász','szemtermés (keményítő, sikér)','hosszú fülecske, levágott nyelvecske; kenyérgabona',0],
+[32,'Zebrina pendula','zebrapletyka, ámpolnavirág','Commelinaceae','Ch','levélhónalji bogas, 3 csésze + 3 szirom','tok','csüngő-heverő szár; ezüstösen csíkos levél, bíbor fonák',0],
+[33,'Canna × generalis','rózsanád, kánna','Cannaceae','G','forgó virágzat, aszimmetrikus virág, sziromszerű porzók','tüskés tok','gumós gyöktörzs; levélhüvelyekből álszár',0],
+[34,'Berberis vulgaris','sóskaborbolya','Berberidaceae','N','fürt','piros, savanyú, monokarp bogyó','levéltövisek; szálkásan fűrészes levél; sárga berberidin a fában',1],
+[35,'Clematis vitalba','erdei iszalag','Ranunculaceae','N-E','egynemű 4 tagú virágtakaró, sok porzó','repítő bibeszálas aszmagcsoport','lián; keresztben átellenes, szárnyasan összetett levél; levélnyélkacs',1],
+[36,'Chelidonium majus','vérehulló fecskefű','Papaveraceae','H','sárga, 4 szirmú virág','két termőlevélből rámás tok','narancssárga, alkaloidos tejnedv (szemölcsirtás); szárnyasan szeldelt levél; mérgező',1],
+[37,'Platanus × acerifolia','juharlevelű platán','Platanaceae','MM','gombvirágzat, egylaki, szélbeporzás','aszmagcsoport-terméságazat','lapokban lehámló kéreg; levélalapba rejtett rügy, galléros pálha',0],
+[38,'Sedum acre','borsos varjúháj','Crassulaceae','Ch','bogas, 5 tagú sárga virág','tüszőcsokor','párnás, apró húsos, csípős ízű levelek',1],
+[39,'Sempervivum tectorum','házi kövirózsa','Crassulaceae','Ch','bogas; virágzás után a rozetta elpusztul','tüszőcsokor','pozsgás tőlevélrózsa; indák végén sarjrózsák',0],
+[40,'Vitis vinifera','bortermő szőlő','Vitaceae','N-E','buga (összetett fürt)','kétrekeszű bogyó','szárkacs, váltakozó kacsképződés; lefoszló kéreg; tenyeresen tagolt levél',0],
+[41,'Parthenocissus inserta','közönséges vadszőlő','Vitaceae','N-E','összetett bogernyő','fekete bogyó','2–5 ágú szárkacs; 5 tagú tenyeresen összetett levél, piros őszi lomb',0],
+[42,'Euonymus europaeus','csíkos kecskerágó','Celastraceae','M, N','levélhónalji bogas','négyélű rózsaszín tok, narancssárga magköpeny','zöld vesszőn 4 paraléc; keresztben átellenes levél',1],
+[43,'Ricinus communis','ricinus','Euphorbiaceae','M','kettős-bogas fürt, egyivarú, elágazó porzószálak','háromrekeszű tok, mag karunkulával','tenyeresen osztott, pajzsos levél; viaszos szár; mérgező',0],
+[44,'Populus × canescens','szürke nyár','Salicaceae','MM','barka, kétlaki, szélbeporzás','tok szőrös magvakkal','gyökérsarjas; topofízis: hosszúhajtáson nagy, szürkén molyhos fonákú levél',1],
+[45,'Salix alba','fehér fűz','Salicaceae','MM','füzér (barka), kétlaki, rovarbeporzás','tok szőrös magvakkal','egy rügypikkely; lándzsás, pálhás levél; szalicilsav; szomorúfűz változat',1],
+[46,'Sophora japonica','japánakác','Fabaceae','MM','terebélyes buga, fehér pillangós virág','nyálkás falú, cikkes hüvely','zöld vessző fehér paraszemölcsökkel; levélalapba rejtett rügy',0],
+[47,'Trifolium repens','fehér here','Fabaceae','H','fehér fejecske hosszú kocsányon','egymagvú, fel nem nyíló hüvelymakk','kúszó, legyökerező hajtás; hármasan összetett levél',1],
+[48,'Robinia pseudoacacia','fehér akác','Fabaceae','MM','fehér fürt','lapos hüvely','pálhatövis; szárnyasan összetett levél lekerekített levélkékkel; mézelő',0],
+[49,'Phaseolus coccineus','tűzbab','Fabaceae','Th-E','levélhónalji fürt, bíborszínű pillangós virág','többmagvú hüvely','csavarodva kúszó szár; hármasan összetett levél',0],
+[50,'Amorpha fruticosa','gyalogakác','Fabaceae','N','felálló fürt, lila virág csak vitorlával','bibircses hüvelymakk','szárnyasan összetett levél; veszélyes inváziós faj',0],
+[52,'Pyrus communis','nemes körte','Rosaceae','M, MM','fürt, sötét portok','körte áltermés kősejtekkel','levélnyél rövidebb a lemeznél, de hosszabb a felénél',0],
+[53,'Pyrus pyraster','vadkörte, vackor','Rosaceae','M, MM','fehér virágok','gömbölyű, szotyósodó alma áltermés kősejtekkel','ágtövis; levélnyél hosszabb a kerek lemeznél; a nemes körte alanya',1],
+[54,'Malus domestica','nemes alma','Rosaceae','M, MM','bogas, sárga portok','alma áltermés','molyhos rügyek; ékvállú levél, nyele rövidebb a lemez felénél',0],
+[55,'Cydonia oblonga','közönséges birs','Rosaceae','M, N','magányos hajtásvégi virág','nagy, illatos, molyhos alma áltermés','épszélű, fonákon szürkén molyhos levél; alany',0],
+[56,'Sorbus domestica','házi berkenye','Rosaceae','M','összetett bogernyő','barnás, 2–3 cm-es alma áltermés','kopasz, enyves rügyek; szárnyasan összetett levél',1],
+[57,'Crataegus monogyna','egybibés galagonya','Rosaceae','M','bogernyő','piros csontáralma (egy fás tüszővel)','ágtövis; hasadt–osztott levél; gyógynövény',1],
+[58,'Rubus caesius','hamvas szeder','Rosaceae','H, Ch','bogernyő, szabadszirmú 5 tagú virág','kék csonthéjas terméscsoport','csúcsával legyökerező tüskés vessző; hármasan összetett levél',1],
+[59,'Rosa canina','gyepűrózsa','Rosaceae','M, N','bogas','csipkebogyó (áltermésben aszmagcsoport)','horgas tüskék; levélnyélhez nőtt pálha; 7 levélkés összetett levél',1],
+[60,'Fragaria × ananassa','kerti szamóca','Rosaceae','H','spirociklikus virág mellékcsészével','aszmagcsoport az elhúsosodó vacokkúpon','inda; hármasan összetett levél',0],
+[61,'Prunus persica','őszibarack','Rosaceae','M','rózsaszín virágok, középállású magház','csonthéjas, mélyen árkolt csonthéj','zöldes-vöröses hajtás; rövid nyelű lándzsás levél',0],
+[62,'Prunus armeniaca','kajszi','Rosaceae','M','5 tagú virág piros csészelevelekkel','csonthéjas, sima sötétbarna csonthéj','vörösbarna fényes vessző; szélesen tojásdad, hosszú nyelű levél',0],
+[63,'Prunus spinosa','kökény','Rosaceae','N, M','fehér virágok lombfakadás előtt','gömbös, kékesfekete csonthéjas','sarjtelepes cserje; ágtövis; visszás-tojásdad levél',1],
+[64,'Prunus domestica','házi szilva','Rosaceae','M','fehér virágok','változatos alakú, viaszos csonthéjas','csipkés–fűrészes tojásdad levél; kultúrfaj',0],
+[65,'Prunus avium','cseresznye','Rosaceae','MM','fehér virágok','csonthéjas','gyűrűsen leváló kéreg; termőnyárs; fénytelen levelek',1],
+[66,'Elaeagnus angustifolia','keskenylevelű ezüstfa','Elaeagnaceae','M','vajsárga csésze, párta nincs','lisztes húsú álcsonthéjas','ágtövis; csillag- és pikkelyszőrös, ezüstös fonákú levél; sótűrő',0],
+[67,'Ulmus minor','mezei szil','Ulmaceae','MM','váltivarú virágok','lependék (körszárnyas makk)','paraléces ágak; kétszeresen fűrészes, aszimmetrikus levél',1],
+[68,'Humulus lupulus','komló','Cannabaceae','H-E','termős virágzat murvalevelei tobozkát alkotnak, kétlaki','makk','jobbra csavarodó szár, horgas kapaszkodószőrök; keserűanyagok (sör)',1],
+[69,'Celtis occidentalis','nyugati ostorfa','Cannabaceae','MM','apró, zöldes virágok','csonthéjas','szürke, parás, barázdás kéreg; aszimmetrikus levél; várostűrő útsorfa',0],
+[70,'Morus alba','fehér eperfa','Moraceae','MM','egyivarú, egylaki leples virágok','makkterméságazat (faeper)','tejnedv; heterofillia: tagolatlan vagy karéjos szíves levél',0],
+[71,'Ficus carica','füge','Moraceae','M','serlegvirágzat','makkterméságazat (füge)','tenyeresen karéjos levél; tejnedv',0],
+[72,'Urtica dioica','nagy csalán','Urticaceae','H','levélhónalji, leples, kétlaki, szélbeporzás','makk','csalánszőrök; szögletes dudvaszár; keresztben átellenes levél',1],
+[73,'Cucurbita pepo','közönséges tök','Cucurbitaceae','Th','sárga, forrt szirmú, egyivarú virágok','kabak','heverő üreges szár; elágazó kacs; serteszőrös',0],
+[74,'Begonia semperflorens','folytonnyíló begónia','Begoniaceae','Th, Ch','egyivarú egylaki; porzós virág biszimmetrikus','lyukakkal nyíló szárnyas tok','lédús dudvaszár; aszimmetrikus levéllemez',0],
+[75,'Fagus sylvatica','bükk','Fagaceae','MM','porzós fejecske, női virágok kettesével','tüskés kupacsban 2 háromélű makk','sima világosszürke kéreg; orsó alakú rügy; hullámos, pillás levélszél',1],
+[76,'Quercus cerris','csertölgy','Fagaceae','MM','női virágok rövid füzéren','makk 2 év alatt érik, sallangos kupacs','sallangos murvalevelek a rügyeken; repedésekben narancsvörös kéreg',1],
+[77,'Quercus robur','kocsányos tölgy','Fagaceae','MM','3–8 női virág hosszú füzéren','makk 1 év alatt, hosszú kocsányon','cimpás levélváll, rövid levélnyél',1],
+[78,'Castanea sativa','szelídgesztenye','Fagaceae','MM','porzós barka, alján női virágok','tüskés kupacsban 3 makk (gesztenye)','szálkásan fogas, hosszúkás-lándzsás levél',1],
+[79,'Juglans regia','közönséges dió','Juglandaceae','MM','összetett porzós barka, női virág hajtáscsúcson','csonthéjas jellegű áltermés','szárnyasan összetett levél; szív alakú levélripacs; olajos mag',0],
+[80,'Betula pendula','közönséges nyír','Betulaceae','MM','barka, lombfakadás előtt','szárnyas makk (lependék)','lecsüngő vesszők; fehér, gyűrűsen leváló kéreg',1],
+[81,'Alnus glutinosa','enyves éger','Betulaceae','MM','barka; porzós virág leples, termős csupasz','makk fásodó barkában (égertobozka)','ragadós, kicsípett csúcsú levél; N₂-kötő sugárgombák',1],
+[82,'Corylus avellana','közönséges mogyoró','Betulaceae','N, M','hosszú porzós barka korán; női virágok rügybe zárva','makk sallangos kupacslevelekben','tősarjas bokorfa; szíves vállú, kétszeresen fűrészes levél',1],
+[83,'Carpinus betulus','közönséges gyertyán','Betulaceae','MM','porzós barka, termős füzér','makk háromkaréjú repítő murvalevéllel','szürke, sávos kéreg; redőzött levél',1],
+[84,'Pelargonium zonale','kerti muskátli','Geraniaceae','N','bogernyő, szabadszirmú 5 tagú virág','gólyaorr termés','sötét sávos, mirigyszőrös illatos levél',0],
+[85,'Ailanthus altissima','bálványfa','Simaroubaceae','MM','szártetőző buga','szárnyas aszmagcsoport (lependék-terméscsoport)','gyökérsarjas agresszív gyomfa; kellemetlen szagú összetett levél',0],
+[86,'Cotinus coggygria','cserszömörce, parókafa','Anacardiaceae','M, N','buga, a meddő virágok kocsánya szőrös („paróka”)','szikkadó csonthéjas','kerek, ép szélű levél, tűzpiros őszi lomb; sárgarépa illat',1],
+[87,'Aesculus hippocastanum','fehér vadgesztenye','Sapindaceae','MM','bugaszerű forgós fürt','húsos falú tüskés tok','enyves rügypikkelyek; tenyeresen összetett levél',0],
+[88,'Acer campestre','mezei juhar','Sapindaceae','MM','bogernyő, himnős virágok','ikerlependék kb. 180°-os szárnyakkal','kicsi, lekerekített karéjú levél; tejnedv a levélnyélben',1],
+[89,'Acer negundo','zöld juhar','Sapindaceae','MM','csüngő fürt, csupasz virág, kétlaki','ikerlependék','zöld viaszos vessző; szárnyasan összetett levél; adventív',0],
+[90,'Koelreuteria paniculata','csörgőfa','Sapindaceae','M','buga, apró sárga virágok','hólyagszerű (csörgő) tok','szárnyasan összetett levél hasadt levélkékkel',0],
+[91,'Tilia tomentosa','ezüst hárs','Malvaceae','MM','bogernyő, sok porzó, rovarbeporzás','molyhos makk repítő murvalevéllel','csillagszőrös fonákú, szíves vállú levél; mézelő',1],
+[92,'Hibiscus syriacus','törökrózsa','Malvaceae','M','mellékcsésze, porzócső, 5 szabad szirom','tok szőrkoszorús magvakkal','háromkaréjú, durván fogazott levél',0],
+[93,'Brassica oleracea var. capitata','fejes káposzta','Brassicaceae','TH','sátorozó fürt, keresztes virág, A2+4','becő álválaszfallal','áttelelő óriásrügy (fej); karógyökér; szinigrin',0],
+[94,'Raphanus sativus','retek','Brassicaceae','Th, TH','fehér vagy lilás keresztes virág','zárva maradó becő','gumó / répatest; lantos levelek',0],
+[95,'Viscum album','fehér fagyöngy','Santalaceae','E','leples virág, kétlaki','fehér bogyószerű áltermés, ragadós mag','félparazita, szívógyökér; álvillás zöld szár',1],
+[96,'Polygonum aviculare','madárkeserűfű','Polygonaceae','Th','apró levélhónalji leples virág','leples makk','heverő szár; pálhakürtő; taposástűrő',1],
+[97,'Rumex acetosa','mezei sóska','Polygonaceae','H','buga, leples virágok','leples makk','dárdás vállú lándzsás levél; gyöktörzs',1],
+[98,'Fallopia aubertii','tatáriszalag','Polygonaceae','N-E','buga, fehér leples virágok','leples makk','kúszócserje szárkaccsal; pálhakürtő; szárazságtűrő',0],
+[99,'Silene alba','fehér mécsvirág','Caryophyllaceae','H, TH','kettős bog, forrt csésze, kétlaki','fogakkal nyíló tok','bütykös nóduszok; ülő, keskeny levelek',1],
+[100,'Stellaria media','tyúkhúr','Caryophyllaceae','Th','szabad csésze, kétkaréjú szirmok','fogakkal nyíló tok','ősszel csírázik, áttelel; a száron egy szőrcsík fut',1],
+[101,'Amaranthus retroflexus','szőrös disznóparéj','Amaranthaceae','Th','tömött buga, egyivarú leples virágok','egymagvú csalmatok','rózsaszínű karógyökér; szőrös dudvaszár; kapás gyom',0],
+[102,'Chenopodium album','fehér libatop','Amaranthaceae','Th','gomolyos fürt, leples virág','makk','lisztes szőrzet; bordás szár; kapás gyom',1],
+[103,'Beta vulgaris convar. conditiva','céklarépa','Amaranthaceae','TH','bogas, leples virágok','hármasával összenőtt makkok (terméságazat)','répatest; betacián; polikambialitás',0],
+[104,'Portulaca oleracea','kövér porcsin','Portulacaceae','Th','apró leples virág','együregű csalmatok','húsos heverő szár; pozsgás levél; taposástűrő',0],
+[105,'Opuntia phaeacantha','kolorádói fügekaktusz','Cactaceae','Ch','spirális, leples, soktagú virág','bogyószerű áltermés','szárszukkulens kladódium; areola (tövispárna)',0],
+['105/b','Convolvulus arvensis','apró szulák','Convolvulaceae','G','levélhónalji magányos, forrt tölcséres párta','tok','tarackoló kúszó szár; dárda alakú, nyilas vállú levél; veszélyes gyom',1],
+[106,'Cornus mas','húsos som','Cornaceae','M, N','4 tagú sárga virágok lombfakadás előtt','piros álcsonthéjas','keresztben átellenes, ívesen erezett ép levél',1],
+[107,'Capsicum annuum','paprika','Solanaceae','N, Th','5 tagú sugaras virág','húsos falú tok, maradó csésze','kapszaicin – csípős íz',0],
+[108,'Solanum lycopersicum','paradicsom','Solanaceae','N, Th','bogas, sárga forrt szirmú virágok','húsos bogyó (likopin)','mirigyszőrös szár; félbeszárnyalt levél',0],
+[109,'Solanum tuberosum','burgonya','Solanaceae','G, Th','fehér vagy lila virágok kis bogas virágzatban','zöld, mérgező bogyó','keményítős ággumók a tarackok végén',0],
+[110,'Petunia × hybrida','petúnia','Solanaceae','Th','forrt csésze, tölcséres párta','két kopáccsal nyíló tok','mirigyszőrös szár; ép szélű tojásdad levél',0],
+[111,'Vinca minor','kis télizöld, kis meténg','Apocynaceae','Ch','levélhónalji, elcsavarodó forrt szirmú virág','ikertüsző','örökzöld, legyökerező szár; bőrnemű levél; árnyéki gyeppótló',1],
+[112,'Nerium oleander','babérrózsa, leánder','Apocynaceae','N, M','buga, rojtos mellékpárta','ikertüsző','hármas örvökben álló bőrnemű levél; mérgező tejnedv',0],
+[113,'Asclepias syriaca','selyemkóró','Apocynaceae','G','gömb alakú levélhónalji ernyő, rózsaszín virágok','tüsző repítőszőrös maggal','tarackoló gyom; nagy átellenes levél; mérgező tejnedv',0],
+[114,'Olea europaea','olajfa','Oleaceae','MM, M','levélhónalji buga, fehér 4 tagú virág','fekete csonthéjas','örökzöld; szürkészöld lándzsás levél, csillagszőrös fonák',0],
+[115,'Fraxinus ornus','virágos kőris','Oleaceae','MM, M','nagy fehér buga, rovarbeporzás','lependék','szürke rügyek; páratlanul szárnyasan összetett levél',1],
+[116,'Syringa vulgaris','közönséges orgona','Oleaceae','M, N','végálló buga, forrt párta','kétrekeszű tok','tarackoló cserje; szíves vállú ép levél',0],
+[117,'Ligustrum vulgare','közönséges fagyal','Oleaceae','N, M','fehér buga, 4 tagú forrt párta','fekete bogyó','keskeny-lándzsás kopasz levél',1],
+[118,'Antirrhinum majus','kerti oroszlánszáj','Plantaginaceae','H, Ch','végálló fürt, kétajkú zigomorf párta','lyukakkal nyíló tok','szórt állású lándzsás levelek',0],
+[119,'Plantago lanceolata','lándzsás útifű','Plantaginaceae','H','2–4 cm-es füzér tőkocsányon, szélbeporzás','csalmatok','tőlevélrózsa; párhuzamos erezetű levél',1],
+[120,'Lavandula angustifolia','levendula','Lamiaceae','N','álfüzér, ajakos párta, A2+2','4 makkocska','félcserje; négyélű szár; szálas levél; illóolaj',0],
+[121,'Salvia nemorosa','ligeti zsálya','Lamiaceae','H, Ch','álörv, liláskék ajakos párta, A2+0','4 makkocska maradó csészében','négyélű szár; csipkés szélű levél; vadvirág',1],
+[122,'Salvia officinalis','orvosi zsálya','Lamiaceae','N','álörv, ajakos párta, 2 porzó mézfejtővé alakult','4 makkocska maradó csészében','örökzöld cserje; gyógynövény',0],
+[123,'Symphytum officinale','fekete nadálytő','Boraginaceae','H','forgós kettősbog (boragoid), harang alakú virág','4 makkocska maradó csészében','serteszőrös; szárra futó levelek',1],
+[124,'Cirsium arvense','mezei aszat','Asteraceae','G','csak csöves virágok; porzós fészek gömbölyű, termős hengeres','bóbitás kaszat','gyökérsarjak; szúrósan fogas levél; veszélyes gyom',1],
+[125,'Cichorium intybus','mezei katáng','Asteraceae','H, TH','csak kék nyelves virágok','csupasz kaszat','karógyökér; tejnedv, inulin',1],
+[126,'Solidago canadensis','kanadai aranyvessző','Asteraceae','H, G','sárga fészkek oldalra hajló tömött bugában','apró bóbitás kaszat','gyöktörzs; szőrös szár; adventív gyom',0],
+[127,'Callistephus chinensis','kerti őszirózsa','Asteraceae','Th','külső fészekpikkelyek lomblevélszerűek','kaszat','alsó levelek tojásdadok, felsők szálasak',0],
+[128,'Conyza canadensis','kanadai betyárkóró','Asteraceae','Th','sokfészkű, elágazó','széllel terjedő bóbitás kaszat','ősszel csírázik; keskeny-szálas levél',0],
+[129,'Ambrosia artemisiifolia','közönséges parlagfű','Asteraceae','Th','porzós fészkek szártetőző füzérben, termős fészek levélhónaljban','kaszat','szárnyasan szeldelt levél; allergén pollen',0],
+[130,'Helianthus annuus','napraforgó','Asteraceae','Th','fészektányér: meddő nyelves + termékeny csöves virágok','kaszat olajos maggal','kórós szár; szíves vállú, érdes levél',0],
+[131,'Helianthus tuberosus','csicsóka','Asteraceae','G','kis fészektányér, sárga nyelves virágok','kaszat','tarack, ággumók; ékvállú fogas levél',0],
+[132,'Dahlia × variabilis','dália','Asteraceae','Th, H','fészek csöves és nyelves virágokkal','kaszat','koloncos gyökérgumó; átellenes, szárnyasan összetett levél',0],
+[133,'Erigeron annuus','egynyári seprence','Asteraceae','Th, TH','fehér nyelves + sárga csöves virágok, sátorszerű','bóbitás kaszat','érdes-pelyhes szőrzet',0],
+[134,'Hedera helix','közönséges borostyán','Araliaceae','N-E','ernyős fürt, ősszel nyílik','fekete bogyószerű áltermés','léggyökerek; heterofillia',1],
+[135,'Apium graveolens','kerti zeller','Apiaceae','TH','összetett ernyő','hasadó ikerkaszat','raktározó szárgumó; illóolaj',0],
+[136,'Petroselinum crispum','petrezselyem','Apiaceae','TH','összetett ernyő, lehulló szirmok','ikerkaszat','raktározó karógyökér; C-vitamin',0],
+[137,'Daucus carota subsp. sativus','sárgarépa','Apiaceae','TH','összetett ernyő összehajló sugarakkal, szeldelt gallérlevelek','horgas tüskés ikerkaszat','karotinos karógyökér',0],
+[138,'Daucus carota subsp. carota','vadmurok','Apiaceae','Th','összetett ernyő','horgas tüskés ikerkaszat','serteszőrös; alig raktározó orsógyökér; gyom',1],
+[139,'Sambucus nigra','fekete bodza','Adoxaceae','M, N','sátorozó összetett bogernyő','fekete benge','vastag bél, paraszemölcsös hajtás; szárnyasan összetett levél; nitrogénjelző',1],
+[140,'Viburnum lantana','ostorménfa','Adoxaceae','M, N','bogernyő, 5 tagú forrt virágtakaró','fekete egymagvú benge','csupasz rügyek; molyhos fonákú levél',1],
+[141,'Symphoricarpos rivularis','fehér hóbogyó','Caprifoliaceae','N','levélhónalji virágok','fehér bogyószerű áltermés','keresztben átellenes elliptikus levél',0],
+[142,'Scabiosa ochroleuca','vajszínű ördögszem','Dipsacaceae','H','forrt szirmú virágok','bóbitás kaszat','tőlevélrózsa; szárnyalt levél; száraz gyepek',1]
+];
+const CRED={"1": "Adam J. Searcy · CC BY · iNaturalist", "2": "Vladimir Travkin · CC BY-NC · iNaturalist", "3": "Ryzhkov Oleg · CC BY-NC · iNaturalist", "4": "Nicola van Berkel · CC BY-SA · iNaturalist", "5": "Valentin Hamon · CC BY-NC · iNaturalist", "6": "taofeek · CC BY-NC · iNaturalist", "7": "lemusgupta · CC BY-NC · iNaturalist", "8": "yuu kii · CC BY-NC · iNaturalist", "9": "Dijana Dubrović · CC BY-NC · iNaturalist", "10": "anemoneprojectors (no internet at the moment) · CC BY-SA · iNaturalist", "11": "reddad · CC BY-NC · iNaturalist", "12": "Franz Xaver · CC BY-SA · iNaturalist", "13": "Patrick Hacker · CC BY · iNaturalist", "14": "mmackay · CC BY-NC · iNaturalist", "15": "Thomas Wrbka · CC BY-NC · iNaturalist", "16": "Jacklyn A. Kovacs · CC BY-NC-SA · iNaturalist", "17": "Wayne Longbottom · CC BY-NC · iNaturalist", "18": "Ferran Turmo Gort · CC BY-NC-SA · iNaturalist", "19": "prellinchen · CC BY-NC · iNaturalist", "20": "Bob Gutowski · CC BY-NC-SA · iNaturalist", "21": "joseluisblazquez · CC BY-NC · iNaturalist", "22": "Jeremy Collison · CC BY-NC · iNaturalist", "23": "David Midgley · CC BY-NC-ND · iNaturalist", "24": "Георгий Виноградов (Georgy Vinogradov) · CC BY · iNaturalist", "25": "Matt Osborne · CC BY-NC · iNaturalist", "26": "Jaxon Lane · CC BY-NC · iNaturalist", "27": "Luca Boscain · CC BY-NC · iNaturalist", "28": "Thomas Gyselinck · CC BY · iNaturalist", "29": "ismeretlen · PD · iNaturalist", "30": "Diogo Luiz · CC BY · iNaturalist", "31": "jackheijnemans · CC BY-NC · iNaturalist", "32": "Steve Maldonado Silvestrini · CC BY-NC · iNaturalist", "33": "elizabethrv0712 · CC BY-NC · iNaturalist", "34": "Werner Witte · CC BY-NC · iNaturalist", "35": "Alexis Tinker-Tsavalas · CC BY · iNaturalist", "36": "Ken Potter · CC BY-NC · iNaturalist", "37": "Ron Vanderhoff · CC BY-NC · iNaturalist", "38": "Andrei · CC BY-NC · iNaturalist", "39": "Eddi Bisulli · CC BY-NC · iNaturalist", "40": "Andreas Rockstein · CC BY-SA · iNaturalist", "41": "Ken Potter · CC BY-NC · iNaturalist", "42": "Ricarda Bergen · CC BY-NC · iNaturalist", "43": "Thorny Toad Photography · CC BY-NC · iNaturalist", "44": "Věra Kafková · CC BY-NC · iNaturalist", "45": "Nikolay Panasenko · CC BY-NC · iNaturalist", "46": "Michael Ellis · CC BY · iNaturalist", "47": "Tom Grant (aka Sthiramani) · CC BY-NC-ND · iNaturalist", "48": "Eric Koberle · CC BY-NC · iNaturalist", "49": "elimaya · CC BY-NC · iNaturalist", "50": "Susan Elliott · CC BY-NC · iNaturalist", "52": "Eddi Bisulli · CC BY-NC · iNaturalist", "53": "Felix Riegel · CC BY-NC · iNaturalist", "54": "Vilma Bharatan · CC BY-NC-ND · iNaturalist", "55": "ismeretlen · CC0 · iNaturalist", "56": "Clement Rivier Photos · CC BY-NC · iNaturalist", "57": "ismeretlen · CC0 · iNaturalist", "58": "Jordi Roy Gabarra · CC BY-NC · iNaturalist", "59": "Athina · CC BY-NC · iNaturalist", "60": "cinema · CC BY-NC · iNaturalist", "61": "Yair Haklai · CC BY-SA · iNaturalist", "62": "Fir0002 · CC BY-SA · iNaturalist", "63": "Marek Michalski · CC BY-NC · iNaturalist", "64": "fahrenheit_66 · CC BY-NC · iNaturalist", "65": "Σάββας Ζαφειρίου (Savvas Zafeiriou) · CC BY-NC · iNaturalist", "66": "tejnarayan · CC BY-NC · iNaturalist", "67": "Eleftherios Katsillis · CC BY · iNaturalist", "68": "Papageorgiou Nikolaos · CC BY-NC · iNaturalist", "69": "Ayotte · CC BY-SA · iNaturalist", "70": "ismeretlen · CC0 · iNaturalist", "71": "smallfreak · CC BY-NC · iNaturalist", "72": "Ольга Курякова · CC BY-NC · iNaturalist", "73": "Amy · CC BY-NC · iNaturalist", "74": "Leandro Belga · CC BY-NC · iNaturalist", "75": "sabine-g · CC BY-NC · iNaturalist", "76": "ismeretlen · CC0 · iNaturalist", "77": "Felix Riegel · CC BY-NC · iNaturalist", "78": "josefwirth · CC BY-NC · iNaturalist", "79": "Ed Alverson · CC BY · iNaturalist", "80": "Paul Abell · CC BY-NC · iNaturalist", "81": "Douglas Goldman · CC BY-SA · iNaturalist", "82": "David Ballesteros · CC BY-NC · iNaturalist", "83": "Zo Clark · CC BY · iNaturalist", "84": "Alejandro  Bayer Tamayo · CC BY-SA · iNaturalist", "85": "Lijin Huang (紫楝) · CC BY-NC · iNaturalist", "86": "juber36 · CC BY-NC · iNaturalist", "87": "Valeria Pismerova · CC BY-NC · iNaturalist", "88": "Peter O'Connor · CC BY-SA · iNaturalist", "89": "Andrew Hipp · CC BY-NC · iNaturalist", "90": "Charles · CC BY-NC · iNaturalist", "91": "zacsf · CC BY-NC · iNaturalist", "92": "Kai Yan · CC BY-NC-SA · iNaturalist", "93": "rockyramazani · CC BY-NC · iNaturalist", "94": "ismeretlen · CC0 · iNaturalist", "95": "Felix Riegel · CC BY-NC · iNaturalist", "96": "ismeretlen · CC0 · iNaturalist", "97": "Patrick Hacker · CC BY · iNaturalist", "98": "anonymous · CC BY-SA · iNaturalist", "99": "Zolotukhina Irina · CC BY-NC · iNaturalist", "100": "Felix Riegel · CC BY-NC · iNaturalist", "101": "crazybirdy · CC BY-NC · iNaturalist", "102": "Ryan Sealy · CC BY-NC · iNaturalist", "104": "Luis Vigosa · CC BY-NC · iNaturalist", "105": "Ad Konings · CC BY-NC · iNaturalist", "105/b": "Attila Steiner · CC BY-NC · iNaturalist", "106": "Hermann Falkner · CC BY-NC · iNaturalist", "107": "Ignacio Torres-García · CC BY-NC · iNaturalist", "108": "Reiner Richter · CC BY-NC-SA · iNaturalist", "109": "dmitry tretjakov · CC BY-NC · iNaturalist", "110": "bkailey · CC BY-NC · iNaturalist", "111": "Miroslav Marić · CC BY-NC · iNaturalist", "112": "Cheng-wei · CC BY-NC · iNaturalist", "113": "Randy Nonenmacher · CC BY-SA · iNaturalist", "114": "Pescalune Photo · CC BY-NC-ND · iNaturalist", "115": "Παναγιώτης Ραφαηλίδης · CC BY-NC · iNaturalist", "116": "Игорь Поспелов · CC BY-NC · iNaturalist", "117": "Petr Harant · CC BY · iNaturalist", "118": "voyageurs_lyonnais · CC BY-NC · iNaturalist", "119": "Miroslav Marić · CC BY-NC · iNaturalist", "120": "epicnom · CC BY-NC · iNaturalist", "121": "Andreas Rockstein · CC BY-SA · iNaturalist", "122": "dittant · CC BY-NC · iNaturalist", "123": "Matthieu Gauvain · CC BY-NC · iNaturalist", "124": "Adja Gaye · CC BY-NC · iNaturalist", "125": "Ethan Beaver · CC BY-NC · iNaturalist", "126": "Mark Kluge · CC BY-NC · iNaturalist", "127": "Jolán Dénes · CC BY-SA · iNaturalist", "128": "Scott Morris · CC BY · iNaturalist", "129": "Qwert1234 · CC BY-SA · iNaturalist", "130": "Emily Scherer · CC BY-NC · iNaturalist", "131": "Eduard Garin · CC BY-NC · iNaturalist", "132": "cabierer · CC BY-NC · iNaturalist", "133": "Dinesh Valke · CC BY-NC-SA · iNaturalist", "134": "clea-deme · CC BY-NC · iNaturalist", "135": "Stephen Thorpe · CC BY-NC · iNaturalist", "136": "Vítor Jorge · CC BY · iNaturalist", "137": "Diogo Luiz · CC BY · iNaturalist", "138": "Nancy Phillips · CC BY-NC · iNaturalist", "139": "Rison Thumboor · CC BY-SA · iNaturalist", "140": "mauro_fioretto · CC BY-NC · iNaturalist", "141": "Merav Vonshak · CC BY-NC · iNaturalist", "142": "Tomáš Vrána · CC BY-NC · iNaturalist"};
+let LASTP=null;
+const legacyAssetBase="https://3ff177e0-b924-4073-b21e-dd8e43f8c2f0.frame.claudeusercontent.com/_f/1796308836-f971/";
+const imgFig=(p,small)=>p&&CRED[p.id]?'<figure class="ph'+(small?' sm':'')+'"><img src="'+legacyAssetBase+'img/'+p.id.replace('/','b')+'.jpg" alt="'+esc(p.l)+'" loading="lazy" onerror="this.parentNode.remove()"><figcaption>'+(small?'':'<b>'+esc(p.l)+'</b> – '+esc(p.h)+' · ')+'Fotó: '+esc(CRED[p.id])+'</figcaption></figure>':'';
+const P=PD.map(a=>({no:a[0],id:String(a[0]),l:a[1],h:a[2],f:a[3],ef:a[4],v:a[5],t:a[6],e:a[7],o:a[8]}));
+const FN=FAM.map(f=>f.n);
+const EF=['MM','M','N','Ch','H','G','HH','TH','Th','E','N-E','H-E'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const STOP=new Set(['termés','virág','virágok','virágzat','tagú','alakú','vagy','gyakran','csak','levél']);
+const tok=s=>new Set(String(s).toLowerCase().split(/[^a-záéíóöőúüű0-9]+/).filter(w=>w.length>2&&!STOP.has(w)));
+const overlap=(a,b)=>{const A=tok(a);for(const w of tok(b))if(A.has(w))return true;return false};
+function pickD(cands,n,correct,useOverlap){const out=[],seen=new Set([correct]);for(const c of sh(cands)){if(seen.has(c))continue;if(useOverlap&&(overlap(c,correct)||out.some(o=>overlap(o,c))))continue;seen.add(c);out.push(c);if(out.length===n)break}return out}
+const codes=s=>String(s||'').split(/[,\s()]+/).filter(Boolean);
+let S={tab:'morf',fam:'',cnt:'10',nm:'b',fld:'tt',zh:'1'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('nvt2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('nvt2',JSON.stringify(S))}catch(e){}};
+const nm=p=>S.nm==='l'?p.l:S.nm==='h'?p.h:p.l+' ('+p.h+')';
+const famOf=n=>FAM.find(f=>f.n===n);
+const plOf=n=>P.filter(p=>p.f===n);
+const famCodes=n=>{const f=famOf(n);return [...new Set([...codes(f&&f.ef),...plOf(n).flatMap(p=>codes(p.ef))])]};
+// egységesített termés- és virágzattípusok
+const TT=[[/ikerkaszat/,'ikerkaszat'],[/kaszat/,'kaszat'],[/ikertüsző/,'ikertüsző'],[/tüszőcsokor/,'tüszőcsokor'],[/csontáralma|alma áltermés|körte áltermés/,'alma áltermés'],[/tüsző/,'tüsző'],[/csipkebogyó/,'csipkebogyó (áltermés)'],[/lependék-terméscsoport/,'lependék'],[/aszmagcsoport/,'aszmagcsokor'],[/álcsonthéjas/,'álcsonthéjas'],[/csonthéjas terméscsoport/,'csoportos csonthéjas'],[/csonthéjas jellegű/,'csonthéjas jellegű áltermés'],[/csonthéjas/,'csonthéjas'],[/terméságazat|összenőtt makkok/,'makkterméságazat'],[/makkocska/,'makkocska'],[/hüvelymakk/,'hüvelymakk'],[/hüvely/,'hüvely'],[/ikerlependék/,'ikerlependék'],[/lependék/,'lependék'],[/tobozbogyó/,'tobozbogyó'],[/bogyószerű/,'bogyószerű áltermés'],[/bogyó/,'bogyó'],[/benge/,'benge'],[/becő/,'becő'],[/szemtermés/,'szem'],[/csalmatok/,'csalmatok'],[/kabak/,'kabak'],[/gólyaorr/,'gólyaorr (gémorr)'],[/toboz/,'toboz (nincs termés)'],[/makk/,'makk'],[/tok/,'tok'],[/mag/,'csupasz mag (nincs termés)']];
+const VT=[[/fészek|nyelves|csöves virág/,'fészek'],[/tobozk/,'tobozka'],[/összetett ernyő/,'összetett ernyő'],[/összetett bogernyő/,'összetett bogernyő'],[/bogernyő/,'bogernyő'],[/forgós kettősbog/,'forgó'],[/kettős[- ]?bog|dichasium/,'kettősbog'],[/álörv|álfüzér/,'kettősbogas füzér (álörv)'],[/torzsa/,'torzsa'],[/kalász/,'kalász'],[/barka/,'barka'],[/buga/,'buga'],[/ernyős fürt/,'ernyő'],[/fürt/,'fürt'],[/füzér/,'füzér'],[/fejecske|gombvirágzat/,'fejecske'],[/serleg/,'serleg'],[/legyező/,'legyező'],[/forgó/,'forgó'],[/ernyő/,'ernyő'],[/bogas/,'bog'],[/magányos/,'magányos virág']];
+const FURT=['fürt','füzér','barka','torzsa','tobozka','sátor','ernyő','fejecske','fészek','kalász','buga','összetett ernyő'],BOG=['bog','kettősbog','bogernyő','összetett bogernyő','forgó','legyező','kunkor','sarló'];
+const vgrp=v=>FURT.includes(v)?'fürtös (nyílt)':BOG.includes(v)?'bogas (zárt)':'';
+const LAN={s:'szórt',k:'keresztben átellenes',o:'örvös',t:'tőlevélrózsás',c:'csomós'},BPN={w:'szél',r:'rovar',b:'szél és rovar'};
+const bpTxt=b=>b==='szél'?'szélbeporzás':b==='rovar'?'rovarbeporzás':b?'szél- és rovarbeporzás':'';
+const LA=['szórt','keresztben átellenes','örvös','tőlevélrózsás','csomós'];
+const LB={};'8sw 9cw 10cw 11cw 12sw 13kw 14ow 15tr 16tr 17sr 18sr 19tr 20sr 21sw 22sw 23sw 24sw 25sw 26sw 27sw 28sw 29sw 30sw 31sw 32sr 33sr 34sr 35kr 36sr 37sw 38sr 39tr 40sr 41sr 42kr 43sw 44sw 45sr 46sr 47sr 48sr 49sr 50sr 52sr 53sr 54sr 55sr 56sr 57sr 58sr 59sr 60sr 61sr 62sr 63sr 64sr 65sr 66sr 67sw 68kw 69sw 70sw 71sr 72kw 73sr 74sr 75sw 76sw 77sw 78sb 79sw 80sw 81sw 82sw 83sw 84sr 85sr 86sr 87kr 88kr 89kw 90sr 91sr 92sr 93sr 94sr 95kr 96sr 97sw 98sr 99kr 100kr 101sw 102sw 103sw 104sr 105-r 105/bsr 106kr 107sr 108sr 109sr 110sr 111kr 112or 113kr 114kw 115kr 116kr 117kr 118sr 119tw 120kr 121kr 122kr 123sr 124sr 125sr 126sr 127sr 128sr 129sw 130sr 131sr 132kr 133sr 134sr 135sr 136sr 137sr 138sr 139kr 140kr 141kr 142kr'.split(' ').forEach(x=>{LB[x.slice(0,-2)]=[LAN[x.slice(-2,-1)]||'',BPN[x.slice(-1)]||'']});
+const typ=(s,L)=>{if(!s)return '';for(const [r,v] of L)if(r.test(s))return v;return ''};
+P.forEach(p=>{p.tt=typ(p.t,TT);p.vt=typ(p.v,VT);p.vg=vgrp(p.vt);const lb=LB[p.id]||['',''];p.la=lb[0];p.bp=bpTxt(lb[1])});
+FAM.forEach(f=>f.bpt=bpTxt(f.bp));
+function card(p){const li=[['Virágzat',p.vt&&(p.vt+(p.vg?' – '+p.vg:''))],['Termés',p.tt],['Levélállás',p.la],['Beporzás',p.bp],['Életforma',p.ef]].filter(x=>x[1]);return '<b>'+esc(p.l)+'</b> – '+esc(p.h)+' <span class="tag">'+esc(p.f)+'</span>'+(p.o?' · őshonos':'')+'<br>'+li.map(x=>x[0]+': <b>'+esc(x[1])+'</b>').join(' · ')+'<br><span class="mut">'+esc([p.v,p.t,p.e].filter(Boolean).join(' · '))+'</span>'}
+function mk(q,c,d,exp,extra,minD){if(d.length<(minD||3))return null;const o=sh([c,...d.slice(0,3)]);return{q,extra:extra||'',o,a:o.indexOf(c),exp}}
+function famExp(f){return '<b>'+esc(f.n)+'</b> · rend: '+esc(f.r)+'<br>Életforma: <b>'+esc(f.ef)+'</b> · Levélállás: <b>'+esc(f.la)+'</b> · Beporzás: <b>'+esc(f.bpt)+'</b><br>Virágzat: <b>'+esc(f.v)+'</b> · Termés: <b>'+esc(f.t)+'</b><br>'+f.k.map(esc).join(' · ')}
+const others=f=>P.filter(x=>x.f!==f.n&&FN.includes(x.f));
+// Családi kérdések
+const GF=[
+f=>{const c=R(f.k);return mk('Melyik jellemző igaz erre a családra: '+esc(f.n)+'?',c,pickD(FAM.filter(x=>x!==f).flatMap(x=>x.k),3,c,true),famExp(f))},
+f=>{const c=R(f.k);return mk('Melyik családra jellemző?',f.n,pickD(FN.filter(n=>n!==f.n),3,''),famExp(f),'<div class="desc">'+esc(c)+'</div>')},
+f=>{const ps=plOf(f.n);if(!ps.length)return null;const p=R(ps);LASTP=p;return mk('Melyik családba tartozik: '+esc(nm(p))+'?',f.n,pickD(FN.filter(n=>n!==f.n),3,''),card(p))},
+f=>{const ps=plOf(f.n);if(!ps.length)return null;const p=R(ps);LASTP=p;return mk('Melyik növény tartozik ide: '+esc(f.n)+'?',nm(p),sh(others(f)).slice(0,3).map(nm),card(p))},
+f=>{const ps=plOf(f.n);if(ps.length<3)return null;const odd=R(others(f));LASTP=odd;return mk('Melyik NEM tartozik ebbe a családba: '+esc(f.n)+'?',nm(odd),sh(ps).slice(0,3).map(nm),esc(nm(odd))+' a(z) '+esc(odd.f)+' családba tartozik.')},
+f=>mk('Melyik rendbe tartozik: '+esc(f.n)+'?',f.r,pickD([...new Set(FAM.map(x=>x.r))],3,f.r),famExp(f)),
+f=>mk('Mi a jellemző termése: '+esc(f.n)+'?',f.t,pickD(FAM.map(x=>x.t),3,f.t,true),famExp(f)),
+f=>mk('Mi a jellemző levélállás: '+esc(f.n)+'?',f.la,LA.filter(x=>!f.la.includes(x)),famExp(f)),
+f=>mk('Milyen a beporzás: '+esc(f.n)+'?',f.bpt,['szélbeporzás','rovarbeporzás','szél- és rovarbeporzás'].filter(x=>x!==f.bpt),famExp(f),'',2),
+f=>mk('Milyen a jellemző virágzat: '+esc(f.n)+'?',f.v,pickD(FAM.map(x=>x.v),3,f.v,true),famExp(f)),
+f=>{const mine=famCodes(f.n);const d=pickD(FAM.filter(x=>!famCodes(x.n).some(c=>mine.includes(c))).map(x=>x.ef),3,f.ef);return mk('Mi a jellemző életforma: '+esc(f.n)+'?',f.ef,d,famExp(f)+'<br>A listán szereplő fajok életformái: '+esc(mine.join(', ')))},
+f=>{const mine=famCodes(f.n);const wrong=EF.filter(c=>!mine.includes(c));if(!mine.length)return null;const c=R(mine);return mk('Melyik életforma fordul elő ebben a családban: '+esc(f.n)+'?',c,sh(wrong).slice(0,3),'Előforduló életformák: '+esc(mine.join(', '))+'<br>'+famExp(f))},
+f=>{const c=R(f.k);const ps=plOf(f.n);if(!ps.length)return null;const p=R(ps);LASTP=p;return mk('Melyik növény családjára jellemző ez?',nm(p),sh(others(f).filter(x=>!famOf(x.f).k.includes(c))).slice(0,3).map(nm),card(p)+'<br><br>'+famExp(f),'<div class="desc">'+esc(c)+'</div>')}
+];
+// Növény kérdések
+const GP=[
+(p)=>p.tt?mk('Mi a termése: '+esc(nm(p))+'?',p.tt,pickD(P.filter(x=>x.tt&&x.tt!==p.tt).map(x=>x.tt),3,p.tt,true),card(p)):null,
+(p)=>p.la?mk('Milyen a levélállása: '+esc(nm(p))+'?',p.la,LA.filter(x=>x!==p.la),card(p)):null,
+(p)=>p.bp?mk('Milyen a beporzása: '+esc(nm(p))+'?',p.bp,['szélbeporzás','rovarbeporzás','szél- és rovarbeporzás'].filter(x=>x!==p.bp),card(p),'',2):null,
+(p)=>p.vg?mk('Fürtös vagy bogas virágzata van: '+esc(nm(p))+'?',p.vg,[p.vg==='bogas (zárt)'?'fürtös (nyílt)':'bogas (zárt)'],card(p),'',1):null,
+(p)=>p.vt?mk('Milyen virágzata van: '+esc(nm(p))+'?',p.vt,pickD(P.filter(x=>x.vt&&x.vt!==p.vt).map(x=>x.vt),3,p.vt,true),card(p)):null,
+(p)=>{const txt=[p.vt&&'<b>Virágzat:</b> '+esc(p.vt),p.tt&&'<b>Termés:</b> '+esc(p.tt),p.la&&'<b>Levélállás:</b> '+esc(p.la),p.bp&&'<b>Beporzás:</b> '+esc(p.bp),'<b>Egyéb:</b> '+esc(p.e)].filter(Boolean).join('<br>');const same=sh(P.filter(x=>x!==p&&x.f===p.f)),oth=sh(P.filter(x=>x.f!==p.f));return mk('Melyik növényre illik a leírás?',nm(p),[...same,...oth].slice(0,3).map(nm),card(p),'<div class="desc">'+txt+'</div>')},
+(p)=>{if(!p.ef)return null;const mine=codes(p.ef);return mk('Milyen életformájú: '+esc(nm(p))+'?',p.ef,pickD(EF.filter(x=>!mine.includes(x)),3,p.ef),card(p))},
+(p)=>mk('Melyik családba tartozik: '+esc(nm(p))+'?',p.f,pickD([...new Set(P.map(x=>x.f))].filter(n=>n!==p.f),3,''),card(p)),
+(p)=>p.o?mk('Melyik őshonos Magyarországon?',nm(p),sh(P.filter(x=>!x.o)).slice(0,3).map(nm),card(p)):null
+];
+let Q=[],qi=0,score=0,wrong=[],answered=false;
+function build(){const n=+S.cnt,out=[],keys=new Set();let tries=0;
+ while(out.length<n&&tries<n*40){tries++;let q;
+  LASTP=null;if(S.tab==='mk'){q=R(GM)()}else if(S.tab==='fam'){const f=S.fam&&famOf(S.fam)?famOf(S.fam):R(FAM);q=R(GF)(f)}else{const pool=S.fam?plOf(S.fam):P;if(!pool.length)break;const p=R(pool);LASTP=p;q=R(GP)(p)}
+  if(q)q.img=LASTP;
+  if(!q)continue;const k=q.q+q.extra+q.o[q.a];if(keys.has(k))continue;keys.add(k);out.push(q)}
+ return out}
+function start(list){Q=list||build();qi=0;score=0;wrong=[];renderQ()}
+function renderQ(){const o=$('#out');
+ if(!Q.length){o.innerHTML='<div class="card">Ehhez a szűréshez nincs elég adat. Válassz másik családot.</div>';return}
+ if(qi>=Q.length){const pct=Math.round(score/Q.length*100);o.innerHTML='<div class="card"><div class="big">'+score+' / '+Q.length+'</div><p>'+pct+'% helyes válasz. '+(pct>=85?'Szép munka!':pct>=60?'Jó úton vagy, nézd át a hibásakat.':'Érdemes átnézni a Jegyzet fület.')+'</p><div class="row">'+(wrong.length?'<button class="btn" id="bW">Hibásak újra ('+wrong.length+')</button>':'')+'<button class="btn alt" id="bN">Új teszt</button></div></div>';
+  if(wrong.length)$('#bW').onclick=()=>start(sh(wrong));$('#bN').onclick=()=>start();return}
+ const q=Q[qi];answered=false;q.qimg=S.tab==='fam'&&q.img&&q.q.includes(esc(q.img.l));
+ o.innerHTML='<div class="card"><div class="bar"><span>'+(qi+1)+'. kérdés / '+Q.length+'</span><span>'+score+' jó</span></div><div class="prog"><i style="width:'+(qi/Q.length*100)+'%"></i></div><div class="q">'+q.q+'</div>'+(q.qimg?imgFig(q.img):'')+q.extra+'<div class="opts">'+q.o.map((t,i)=>'<button class="opt" data-i="'+i+'">'+esc(t)+'</button>').join('')+'</div><div id="fb"></div></div>';
+ o.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));bindZoom()}
+function answer(i){if(answered)return;answered=true;const q=Q[qi],ok=i===q.a;if(ok)score++;else wrong.push(q);
+ document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+ $('#fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><strong>'+(ok?'Helyes!':'Nem ez. A helyes válasz: '+esc(q.o[q.a]))+'</strong>'+q.exp+(!q.qimg?imgFig(q.img):'')+'</div><div class="row"><button class="btn" id="bNx">'+(qi+1<Q.length?'Következő':'Eredmény')+'</button></div>';
+ const nx=$('#bNx');nx.onclick=()=>{qi++;renderQ()};nx.focus({preventScroll:true})}
+// Párosító – lenyíló listával, ismétlődő válaszokkal és kakukktojásokkal
+const FLD={tt:'Termés',vt:'Virágzat',la:'Levélállás',bp:'Beporzás',ef:'Életforma',f:'Család'};
+const fv=p=>p[S.fld]||'';
+let M={};
+function startMatch(){if(!FLD[S.fld])S.fld='tt';const pool=(S.fam?plOf(S.fam):P).filter(fv);let pick=[];
+ if(S.fam)pick=sh(pool).slice(0,6);
+ else{const by={};pool.forEach(p=>(by[p.f]=by[p.f]||[]).push(p));for(const k of sh(Object.keys(by).filter(k=>by[k].length>1))){for(const p of sh(by[k]).slice(0,R([2,2,3])))if(pick.length<6)pick.push(p);if(pick.length>=6)break}}
+ const cor=[...new Set(pick.map(fv))];
+ const rest=[...new Set(P.map(fv).filter(Boolean))].filter(x=>!cor.includes(x));
+ const opts=[...cor,...sh(rest).slice(0,Math.max(4,9-cor.length))].sort((a,b)=>a.localeCompare(b,'hu'));
+ M={ps:sh(pick),opts,done:false};renderMatch()}
+function renderMatch(){const o=$('#out');
+ if(M.ps.length<2){o.innerHTML='<div class="card">Ebben a családban ehhez a szemponthoz nincs elég növény. Válassz másik családot vagy szempontot.</div>';return}
+ o.innerHTML='<div class="card"><div class="bar"><span>'+esc(FLD[S.fld])+' – válaszd ki minden növényhez. Egy válasz több növényhez is jó lehet, és van, ami egyikhez sem.</span><span id="mSc"></span></div>'+M.ps.map((p,i)=>'<div class="mrow"><label for="m'+i+'"><span class="n">'+esc(String(p.no))+'.</span> '+esc(nm(p))+'</label><select id="m'+i+'"><option value="">– válassz –</option>'+M.opts.map((x,j)=>'<option value="'+j+'">'+esc(x)+'</option>').join('')+'</select><div class="sol" id="ms'+i+'"></div></div>').join('')+'<div class="row"><button class="btn" id="bMc">Ellenőrzés</button><button class="btn alt" id="bM">Új kör</button></div></div>';
+ $('#bMc').onclick=()=>{let g=0;M.ps.forEach((p,i)=>{const s=$('#m'+i),ok=s.value!==''&&M.opts[+s.value]===fv(p);if(ok)g++;s.classList.toggle('ok',ok);s.classList.toggle('no',!ok);$('#ms'+i).innerHTML=(ok?'':'Helyes: <b>'+esc(fv(p))+'</b>')+imgFig(p,1)});$('#mSc').textContent=g+' / '+M.ps.length+' jó'};
+ $('#bM').onclick=startMatch}
+// ZH 1. feladat adatai: levélállás | fellevél | virágzat | virágtakaró | termés | honos extra nemzetségek
+const ZH={
+Asparagaceae:['szórt (spárgánál pikkelylevél + fillokládium)|szórt,pikkely,fillokl,valtakoz','murvalevél|murva,pikkely,fellevel','fürt, ernyő|furt,erny','3+3 tagú egynemű lepel, gyöngyvirágnál forrt|lepel,3+3,6,forrt,egynem','bogyó|bogyo',[['polygonatum','salamonpecsét'],['ornithogalum','sárma'],['muscari','gyöngyike'],['scilla','csillagvirág']]],
+Poaceae:['kétsoros szórt; nyitott levélhüvely, nyelvecske|ketsor,szort,valtakoz,huvely','pelyva (a füzérke tövén)|pelyva','kalász vagy buga, füzérkékből|kalasz,buga,fuzerk','redukált: toklász és pelyhecske (lodicula)|toklasz,redukalt,lodicul,pelyhecs','szemtermés|szem',[['festuca','csenkesz'],['poa','perje'],['stipa','árvalányhaj'],['bromus','rozsnok']]],
+Crassulaceae:['szórt vagy keresztben átellenes, pozsgás levelek|szort,atellen,pozsg,valtakoz','apró murvalevél|murva,fellevel','bogas (álernyő, bogernyő)|bog,erny','5 tagú, szabad csésze és szirom, aktinomorf|5,szabad,aktinomorf','tüszőcsokor|tuszo',[['jovibarba','sárga kövirózsa']]],
+Vitaceae:['szórt, a kacs a levéllel szemben|szort,valtakoz','apró murvalevél|murva,fellevel','buga (összetett fürt), bogernyő|furt,buga,bogerny','5 tagú, a szirmok sapkaszerűen lehullnak|sapka,lehull,5','bogyó|bogyo',[]],
+Salicaceae:['szórt, pálhás|szort,palh,valtakoz','murvapikkely (barkapikkely)|murva,pikkely','barka|barka','nincs virágtakaró (csupasz virág), nektárium|csupasz,nincs,hiany,nektar','tok, szőrös magvakkal|tok',[]],
+Fabaceae:['szórt, pálhás, többnyire összetett|szort,palh,valtakoz','murvalevél|murva,fellevel','fürt, buga, fejecske|furt,buga,fejecs','pillangós: vitorla, 2 evező, csónak; zigomorf|vitorla,evez,csonak,pillang,zigomorf','hüvely|huvely',[['medicago','lucerna'],['lotus','kerep'],['vicia','bükköny'],['lathyrus','lednek'],['genista','rekettye'],['coronilla','koronafürt'],['melilotus','somkóró']]],
+Rosaceae:['szórt, pálhás|szort,palh,valtakoz','murvalevél; szamócánál mellékcsésze|murva,mellekcs,fellevel','bogas, fürt, bogernyő, magányos|bog,furt,erny,magany','5+5 szabad csésze és szirom, sok porzó, hipanthium|5,szabad,hipanth,vacokser,mellekcs','alma áltermés, csonthéjas, aszmagcsoport, tüszőcsokor|alma,csonthej,aszmag,tuszo,altermes',[['potentilla','pimpó'],['geum','gyömbérgyökér'],['agrimonia','párlófű']]],
+Cannabaceae:['keresztben átellenes (komló)|atellen','murvalevél – a komló „tobozkája”|murva,tobozk,fellevel','füzér, kettős bog, „tobozka”|fuzer,bog,tobozk','4–5 tagú egynemű lepel|lepel,egynem','makk, csonthéjas|makk,csonthej',[]],
+Moraceae:['szórt|szort,valtakoz','nem jellemző|nincs,nem,hiany,-','füzér/barka, serlegvirágzat|fuzer,barka,serleg','egynemű lepel, a termősé elhúsosodik|lepel,husos','makkterméságazat|makk,agazat',[]],
+Fagaceae:['szórt|szort,valtakoz','kupacs (összenőtt fellevelekből)|kupacs','porzós barka vagy fejecske, termős füzér|barka,fejecs,fuzer','redukált lepel|lepel,redukalt,csupasz','makk (kupacsban)|makk',[]],
+Betulaceae:['szórt|szort,valtakoz','murvalevél, kupacslevél; égertobozka fásodó murvái|murva,kupacs,fellevel,tobozk','barka (porzós: kettős bogos barka)|barka','redukált lepel, a termős virág csupasz|redukalt,lepel,csupasz,hiany','makk, szárnyas makk (lependék)|makk,lependek',[]],
+Sapindaceae:['keresztben átellenes (juhar, vadgesztenye)|atellen','murvalevél|murva,fellevel','buga, bogernyő, forgós fürt|buga,bogerny,furt,forg','4–5 tagú csésze és párta, gyakran zigomorf|zigomorf,4,5','ikerlependék, tok|lependek,tok',[]],
+Malvaceae:['szórt, pálhás|szort,palh,valtakoz','repítő murvalevél (hárs); mellékcsésze (mályva)|murva,mellekcs,repit','bogernyő, magányos|bog,magany','mellékcsésze, 5 szabad szirom, porzócső|mellekcs,5,szabad,porzocs','tok, makk, papsajt|tok,makk,papsajt',[['malva','mályva'],['althaea','ziliz'],['lavatera','madármályva']]],
+Brassicaceae:['szórt, gyakran tőlevélrózsa|szort,tolevel,valtakoz','nincs (fellevél nélküli fürt)|nincs,hiany,nem,-','fürt (sátorozó)|furt','4 csésze + 4 szirom keresztben|4,kereszt','becő, becőke|beco',[['capsella','pásztortáska'],['cardamine','kakukktorma'],['sinapis','mustár'],['alliaria','kányazsombor'],['arabidopsis','lúdfű'],['erysimum','repcsény']]],
+Polygonaceae:['szórt, pálhakürtővel (ochrea)|szort,ochrea,palhakurt,valtakoz','hártyás murva (ochreola)|murva,ochreol,hartyas','fürt, buga|furt,buga','3–6 tagú lepel, a termésen marad|lepel,marad','leples makk|makk',[['persicaria','keserűfű']]],
+Caryophyllaceae:['keresztben átellenes|atellen','murvalevél (a dichasium elágazásainál)|murva,fellevel','kettős bog (dichasium)|bog,dichas','5 tagú kettős virágtakaró, szirmok gyakran kétkaréjúak|5,kettos,ketkarej,bevag,szabad','fogakkal nyíló tok|tok',[['dianthus','szegfű'],['saponaria','szappanfű'],['cerastium','madárhúr'],['agrostemma','konkoly'],['gypsophila','fátyolvirág']]],
+Amaranthaceae:['szórt|szort,valtakoz','hártyás murvalevél, előlevél|murva,hartyas,elolevel','buga, gomolyos fürt|buga,gomoly,furt','hártyás, apró lepel|hartyas,lepel','makk, csalmatok|makk,csalmatok',[['atriplex','laboda'],['salsola','ballagófű']]],
+Solanaceae:['szórt|szort,valtakoz','általában nincs|nincs,hiany,nem,-','bogas, magányos|bog,magany','5 tagú forrt, sugaras párta, maradó csésze|forrt,5,marad,sugaras,aktinomorf','bogyó vagy tok|bogyo,tok',[['solanum nigrum','fekete csucsor','solanum'],['solanum dulcamara','keserű csucsor','solanum'],['atropa','nadragulya'],['hyoscyamus','beléndek']]],
+Apocynaceae:['keresztben átellenes vagy örvös|atellen,orv','apró murvalevél|murva,fellevel','bogas, buga, ernyő; meténgnél magányos|bog,buga,erny,magany','elcsavarodó forrt szirmok, mellékpárta|csavar,mellekp,forrt','ikertüsző|tuszo',[['vincetoxicum','méreggyilok']]],
+Oleaceae:['keresztben átellenes|atellen','apró murvalevél|murva,fellevel','buga, fürt|buga,furt','4 tagú forrt párta, 2 porzó|4,forrt','lependék, tok, bogyó, csonthéjas|lependek,tok,bogyo,csonthej',[]],
+Plantaginaceae:['szórt vagy tőlevélrózsa|szort,tolevel,atellen,valtakoz','murvalevél|murva,fellevel','füzér, fürt|fuzer,furt','4 tagú forrt párta (útifűnél hártyás), oroszlánszájnál kétajkú|4,forrt,hartyas,ketajk','tok (útifűnél csalmatok)|tok,csalmatok',[['veronica','veronika'],['linaria','gyújtoványfű'],['digitalis','gyűszűvirág']]],
+Lamiaceae:['keresztben átellenes|atellen','murvalevél (felleveles álörv)|murva,fellevel','álörv, álfüzér|alorv,alfuzer,orv,bog','kétajkú forrt párta, maradó csésze|ajk,forrt,marad','4 makkocska|makkocsk',[['lamium','árvacsalán'],['thymus','kakukkfű'],['mentha','menta'],['origanum','szurokfű'],['glechoma','kerek repkény'],['ajuga','ínfű'],['stachys','tisztesfű'],['prunella','gyíkfű']]],
+Asteraceae:['szórt|szort,valtakoz','fészekpikkelyek (fészekalji murvalevelek), pelyvapikkely|fészekpikk,pelyvapikk,feszekalj,murva,feszekpikk','fészekvirágzat|feszek','csésze bóbitává (pappus) módosul; forrt, csöves vagy nyelves párta|bobit,pappus,csoves,nyelves,forrt','kaszat|kaszat',[['achillea','cickafark'],['taraxacum','pitypang'],['centaurea','búzavirág'],['artemisia','üröm'],['tussilago','martilapu'],['arctium','bojtorján'],['bellis','százszorszép'],['tripleurospermum','ebszékfű'],['matricaria','kamilla'],['leucanthemum','margitvirág'],['inula','peremizs'],['carduus','bogáncs'],['senecio','aggófű'],['sonchus','csorbóka']]],
+Apiaceae:['szórt, levélhüvelyes|szort,huvely,valtakoz','gallér és gallérka|galler','összetett ernyő|erny','5 tagú, csésze elcsökevényesedett, aktinomorf|5,csokev,aktinomorf,apro','ikerkaszat|kaszat',[['pastinaca','paszternák'],['heracleum','medvetalp'],['anthriscus','turbolya'],['eryngium','iringó'],['aegopodium','podagrafű'],['torilis','tüskemag']]],
+Adoxaceae:['keresztben átellenes|atellen','apró murvalevél|murva,fellevel','bogernyő, fejecske|bog,fejecs','5 tagú forrt párta, apró csészecimpák|forrt,5,csészecimp,csescecimp','benge|benge',[['adoxa','pézsmaboglár']]],
+Papaveraceae:['szórt|szort,valtakoz','nem jellemző (magányos virág)|nincs,hiany,nem,-','magányos virág|magany','2 lehulló csésze + 4 szirom|2,4,lehull','tok|tok',[['papaver','pipacs'],['corydalis','keltike'],['fumaria','füstike']]]
+};
+const ZK=['la','fl','v','vt','t'];
+const ZL={rend:'Rend',ef:'Jellemző életforma',la:'Jellemző levélállás',fl:'Jellemző virágzati fellevél',v:'Jellemző virágzat',vt:'Virágtakaró egyéb jellemzője',t:'Terméstípus',hon:'Honos fajok különböző nemzetségekből'};
+function zd(n){const z=ZH[n],o={};ZK.forEach((k,i)=>{const [m,kw]=z[i].split('|');o[k]={m,kw:kw.split(',').map(norm)}});
+ const nat=plOf(n).filter(p=>p.o).map(p=>{const g=norm(p.l.split(' ')[0]);return{g,m:g,h:norm(p.h.split(',')[0]),d:p.l+' ('+p.h+')'}});
+ const ex=z[5].map(x=>({g:norm(x[2]||x[0].split(' ')[0]),m:norm(x[0]),h:norm(x[1]),d:x[0][0].toUpperCase()+x[0].slice(1)+' ('+x[1]+')'}));
+ const F=famOf(n);o.la.m=F.la;o.v.m=F.v;o.t.m=F.t;o.hon=[...nat,...ex];o.gen=new Set(o.hon.map(x=>x.g)).size;return o}
+const kwOk=(v,kw)=>{const n=norm(v);return !!n&&kw.some(k=>k&&n.includes(k))};
+const efOk=(v,acc)=>{v=v.trim();return acc.some(c=>c===v||(c.toLowerCase()!=='th'&&c.toLowerCase()===v.toLowerCase()))};
+const honFind=(v,L)=>{const n=norm(v);if(n.length<3)return null;return L.find(x=>n.includes(x.m)||(x.h&&(n.includes(x.h)||(n.length>=4&&x.h.includes(n)))))};
+let T1=null,T2=null;
+function newT1(){const el=Object.keys(ZH).map(n=>({n,z:zd(n)})).filter(x=>x.z.gen>0);let a,b;
+ for(let i=0;i<80;i++){[a,b]=sh(el);if(a.z.gen+b.z.gen>=6)break}
+ let s1=Math.min(3,a.z.gen),s2=Math.min(6-s1,b.z.gen);s1=Math.min(6-s2,a.z.gen);
+ T1={F:[{...a,s:s1},{...b,s:s2}],res:[]};renderT1()}
+function inp(id,ph){return '<input class="tx" id="'+id+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(ph||'')+'">'}
+function renderT1(){const pts=k=>k==='ef'?'2×0,5p':k==='hon'?'':'1p';
+ $('#out').innerHTML='<div class="card"><div class="bar"><span>1. feladat – egészítsd ki a táblázatot</span><span id="t1s"></span></div>'+T1.F.map((F,fi)=>'<h2 class="zf">'+esc(F.n)+'</h2>'+['rend','ef',...ZK,'hon'].map(k=>{const n=k==='ef'?2:k==='hon'?F.s:1;return '<div class="zrow"><label>'+ZL[k]+' <small>('+(k==='hon'?F.s+'×0,5p':pts(k))+')</small></label><div class="zin">'+Array.from({length:n},(_,j)=>inp('z'+fi+'_'+k+'_'+j,k==='ef'?'pl. MM':k==='hon'?'pl.':'')).join('')+'</div><div class="res" id="r'+fi+'_'+k+'"></div></div>'}).join('')).join('')+'<div class="row"><button class="btn" id="bC1">Ellenőrzés</button><button class="btn alt" id="bN1">Új feladat</button></div><p class="note">A javítás kulcsszavas. Ha szerinted a válaszod jó, koppints a ✗-re, és jónak számít.</p></div>';
+ $('#bC1').onclick=checkT1;$('#bN1').onclick=newT1}
+function checkT1(){T1.res=[];T1.F.forEach((F,fi)=>{const g=id=>$('#z'+fi+'_'+id).value,acc=famCodes(F.n),f=famOf(F.n);
+ const add=(k,j,ok,p,model)=>{T1.res.push({fi,k,j,ok,p,model});$('#z'+fi+'_'+k+'_'+j).classList.toggle('ok',ok);$('#z'+fi+'_'+k+'_'+j).classList.toggle('no',!ok)};
+ add('rend',0,norm(g('rend_0'))!==''&&norm(f.r).includes(norm(g('rend_0'))),1,f.r);
+ const e0=g('ef_0'),e1=g('ef_1');add('ef',0,efOk(e0,acc),.5,acc.join(', '));add('ef',1,efOk(e1,acc)&&e1.trim()!==e0.trim(),.5,acc.join(', '));
+ ZK.forEach(k=>add(k,0,kwOk(g(k+'_0'),F.z[k].kw),1,F.z[k].m));
+ const used=new Set();for(let j=0;j<F.s;j++){const x=honFind(g('hon_'+j),F.z.hon);const ok=!!x&&!used.has(x.g);if(ok)used.add(x.g);add('hon',j,ok,.5,F.z.hon.slice(0,10).map(h=>h.d).join(', '))}});
+ drawT1()}
+function drawT1(){const by={};T1.res.forEach((r,i)=>{(by[r.fi+'_'+r.k]=by[r.fi+'_'+r.k]||[]).push([r,i])});
+ Object.entries(by).forEach(([key,rs])=>{$('#r'+key).innerHTML=rs.map(([r,i])=>'<button class="mark '+(r.ok?'ok':'no')+'" data-r="'+i+'">'+(r.ok?'✓':'✗')+'</button>').join('')+'<span>'+esc(rs[0][0].model)+'</span>'});
+ document.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{const r=T1.res[+b.dataset.r];r.ok=!r.ok;drawT1()});
+ const s=T1.res.reduce((a,r)=>a+(r.ok?r.p:0),0),m=T1.res.reduce((a,r)=>a+r.p,0);$('#t1s').textContent=String(s).replace('.',',')+' / '+String(m).replace('.',',')+' p'}
+// ZH 2. feladat: állítások és a rájuk igaz taxonok
+const SS=a=>new Set(a.map(String));
+const hasC=c=>p=>codes(p.ef).includes(c);
+const PR=[
+{s:'Toktermés',i:SS([15,16,20,32,33,36,42,43,44,45,74,87,90,92,99,100,107,110,116,118,'105/b']),m:SS([101,104,119,93,94])},
+{s:'Bogyótermés',i:SS([17,18,19,21,34,40,41,108,109,117]),m:SS([8,14,59,95,105,134,141,140,139,107])},
+{s:'Hüvelytermés',i:SS([46,48,49]),m:SS([47,50])},
+{s:'Csonthéjas termés',i:SS([61,62,63,64,65,69,86,114]),m:SS([58,66,79,106,57,140,139])},
+{s:'Makktermés',i:SS([23,68,72,75,76,77,78,81,82,83,91,96,97,98,102]),m:SS([67,80,70,71,79,103,101,104,119,120,121,122,123])},
+{s:'Kaszattermés',i:SS([124,125,126,127,128,129,130,131,132,133,142]),m:SS([135,136,137,138])},
+{s:'Lependék termés',i:SS([67,80,85,88,89,115]),m:SS([83])},
+{s:'Alma áltermés',i:SS([52,53,54,55,56,57])},
+{s:'Tüszőtermés',i:SS([38,39,111,112,113]),m:SS([57,35])},
+{s:'Szemtermés',i:SS([22,24,25,26,27,28,29,30,31]),m:SS([23])},
+{s:'Kétlakiság',i:SS([3,4,8,14,17,18,21,44,45,68,72,89,95,99,124]),m:SS([85,70])},
+{s:'Egylakiság',i:SS([9,10,11,22,30,37,43,70,73,74,75,78,80,81,82,83,129]),m:SS([12,13,76,77,79,71])},
+{s:'Szélbeporzású fa',i:SS([9,10,11,12,37,44,67,75,76,77,79,80,81,82,83,89]),m:SS([13,14,78,8,45])},
+{s:'Összetett levél',i:SS([21,35,41,46,47,48,49,50,56,58,59,60,79,85,87,89,90,115,132,136,137,139]),m:SS([5,6,7,108,109,135,138,142,129,36])},
+{s:'Zigomorf virág',i:SS([46,47,48,49,50,118,120,121,122]),m:SS([33,74,87,130,131,132,133,129,20,124,125,126,127,128,142,123])},
+{s:'Villás teleptest',i:SS([3])},
+{s:'Törpehajtás',i:SS([9,10]),m:SS([11,8,12])},
+{s:'Ch életforma',fn:hasC('Ch')},
+{s:'Th életforma',fn:hasC('Th'),mf:hasC('Th-E')},
+{s:'G életforma',fn:hasC('G')},
+{s:'MM életforma',fn:hasC('MM')},
+{s:'N-E életforma (kúszócserje)',fn:hasC('N-E')},
+{s:'Fillokládium',i:SS([17,18]),m:SS([105])},
+{s:'Tejnedv',i:SS([36,70,71,88,112,113,125]),m:SS([111,43])},
+{s:'Tövis (ág-, levél- vagy pálhatövis)',i:SS([21,34,48,53,57,63,66]),m:SS([58,59,105,124,137,138])},
+{s:'Keresztben átellenes levélállás',i:SS([35,42,68,72,87,88,89,99,100,106,111,113,114,115,116,117,120,121,122,132,139,140,141,142]),m:SS([112,129,14,13,5,123,67,69,91,40])},
+{s:'Barka virágzat',i:SS([44,45,78,79,80,81,82,83]),m:SS([75,76,77,70,68,72])},
+{s:'Fészekvirágzat',i:SS([124,125,126,127,128,129,130,131,132,133]),m:SS([142])},
+{s:'Pálhakürtő (ochrea)',i:SS([96,98]),m:SS([97])},
+{s:'Nyitvatermő',i:SS([8,9,10,11,12,13,14])},
+{s:'Spórával szaporodik (moha, páfrány)',i:SS([3,4,5,6,7])},
+{s:'Heterofillia',i:SS([7,44,68,70,134])},
+{s:'Kúszó, kapaszkodó szár',i:SS([35,40,41,49,68,98,134,'105/b']),m:SS([73,95,58,111,32])},
+{s:'Mérgező',i:SS([15,19,36,43,109,112,113]),m:SS([111,14,95,110,108,107,42])}
+];
+const isIn=(r,p)=>r.fn?r.fn(p):r.i.has(p.id);
+const isMay=(r,p)=>r.fn?(r.mf?r.mf(p):false):(r.m?r.m.has(p.id):false);
+function newT2(){const cand=P.filter(p=>!['Agaricaceae','Polyporaceae'].includes(p.f));
+ for(let t=0;t<600;t++){const tx=sh(cand).slice(0,12);
+  const st=sh(PR).filter(r=>!tx.some(p=>isMay(r,p))).map(r=>({r,a:tx.map((p,i)=>isIn(r,p)?i+1:0).filter(Boolean)})).filter(x=>x.a.length>=1&&x.a.length<=3);
+  if(st.length>=8){T2={tx,st:st.slice(0,8)};return renderT2()}}}
+function renderT2(){const L='abcdefgh';
+ $('#out').innerHTML='<div class="card"><div class="bar"><span>2. feladat – írd az állítás mögé azoknak a taxonoknak a sorszámát, amelyekre igaz</span><span id="t2s"></span></div><ol class="taxa">'+T2.tx.map(p=>'<li>'+esc(p.l)+'</li>').join('')+'</ol>'+T2.st.map((x,i)=>'<div class="zrow"><label for="s'+i+'">'+L[i]+') '+esc(x.r.s)+' <span class="boxes">'+'<span></span>'.repeat(x.a.length)+'</span></label><div class="zin"><input class="tx" id="s'+i+'" inputmode="numeric" autocomplete="off" placeholder="pl. 3, 9"></div><div class="res" id="sr'+i+'"></div></div>').join('')+'<div class="row"><button class="btn" id="bC2">Ellenőrzés</button><button class="btn alt" id="bN2">Új feladat</button></div><p class="note">A négyzetek száma megmutatja, hány helyes sorszám kell. Rossz sorszám pontot von le (állításonként legalább 0).</p></div>';
+ $('#bC2').onclick=()=>{let s=0,m=0;T2.st.forEach((x,i)=>{const nums=[...new Set(($('#s'+i).value.match(/\d+/g)||[]).map(Number))];const g=nums.filter(n=>x.a.includes(n)).length,b=nums.length-g,pt=Math.max(0,g-b);s+=pt;m+=x.a.length;
+  const el=$('#s'+i);el.classList.toggle('ok',pt===x.a.length&&b===0);el.classList.toggle('no',!(pt===x.a.length&&b===0));
+  $('#sr'+i).innerHTML='<span class="pt">'+pt+'/'+x.a.length+'</span><span>Megoldás: '+x.a.map(n=>'<b>'+n+'</b> '+esc(T2.tx[n-1].h)).join(', ')+'</span>'});$('#t2s').textContent=s+' / '+m+' p'};
+ $('#bN2').onclick=newT2}
+// Jegyzet
+const GLOSS='<details class="gl"><summary>Virágzat- és terméstípusok (fogalomtár)</summary><div class="fam"><b>Fürtös (nyílt) virágzatok:</b> fürt, füzér, barka, torzsa, tobozka, sátor, ernyő, fejecske, fészek<br><b>Összetett fürtös:</b> kalász (füzéres füzér – pázsitfüvek), buga (füzéres fürt), összetett ernyő (gallér + gallérka), fészkes sátor<br><b>Bogas (zárt) virágzatok:</b> egyes bog, kettősbog (dichasium), bogernyő, forgó, legyező, kunkor, sarló; összetett bogernyő<br><b>Vegyes:</b> kettősbogas füzér (verticillaszter = álörv – ajakosok); serleg (füge)<br><br><b>Termések:</b> tüsző, tüszőcsokor, tüszőtok, hüvely, tok, becő, becőke, bogyó, csonthéjas, csoportos csonthéjas, aszmag, aszmagcsokor, makk, makkocska, kaszat, ikerkaszat, szem, lependék, ikerlependék, papsajt<br><b>A tok nyílása:</b> fogakkal (szegfűfélék), lyukakkal (oroszlánszáj, begónia), kopáccsal (petúnia), fedővel (csalmatok – útifű, porcsin), gólyaorr termés (muskátli), húsos falú tok (paprika)</div></details>';
+function renderNotes(){const fams=S.fam?[S.fam]:[...FN,...new Set(P.map(p=>p.f).filter(n=>!FN.includes(n)))];
+ $('#out').innerHTML=GLOSS+'<p class="note" style="margin-top:0"><span class="cnt multi">2+ növény</span> több növény tartozik a családhoz · <span class="cnt">1 növény</span></p>'+fams.map(n=>{const f=famOf(n),ps=plOf(n),mu=ps.length>1;return '<details class="'+(mu?'multi':'')+'"'+(S.fam?' open':'')+'><summary>'+esc(n)+' <span class="cnt'+(mu?' multi':'')+'">'+ps.length+' növény</span>'+(f?' <small>'+esc(f.r)+'</small>':'')+'</summary><div class="fam">'+(f?'<div>Életforma: <b>'+esc(f.ef)+'</b> · Levélállás: <b>'+esc(f.la)+'</b> · Beporzás: <b>'+esc(f.bpt)+'</b><br>Virágzat: <b>'+esc(f.v)+'</b> · Termés: <b>'+esc(f.t)+'</b></div><ul>'+f.k.map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul>':'')+ps.map(p=>'<div class="pl"><span class="n">'+esc(String(p.no))+'.</span> '+card(p)+imgFig(p,1)+'</div>').join('')+'</div></details>'}).join('')}
+
+// Mikroszkóp
+const MK=[{"id": "p1-03", "n": "Növényi sejt", "a": ["tonoplast", "vacuolum", "plasmalemma (sejtmembrán)", "cytoplasma", "sejtmag", "sejtfal"]}, {"id": "p1-06", "n": "Hagymatest (Allium cepa)", "a": ["száraz buroklevelek", "húsos allevelek", "rügy", "tönk", "járulékos gyökerek"]}, {"id": "p1-10", "n": "A pollen fala", "a": ["intine", "exine"]}, {"id": "p1-15", "n": "Keményítőszemcsék", "a": ["amilopektin", "amilóz", "egyszerű keményítő (egy kiválási góc)", "félig összetett keményítő (2-3 kiválási góc)"]}, {"id": "p2-02", "n": "Szár: nodus, internodium", "a": ["nodus", "internodium"]}, {"id": "p2-05", "n": "Hajtástípusok", "a": ["rövidhajtás", "hosszúhajtás", "rövidhajtás", "hosszúhajtás", "törpehajtás"]}, {"id": "p2-13", "n": "A szár elsődleges szöveti szerkezete", "a": ["epidermisz", "kollaterális szállítónyaláb"]}, {"id": "p2-14", "n": "A szár szövettájai", "a": ["elsődleges kéreg (cortex)", "központi henger (stele)"]}, {"id": "p2-15", "n": "A központi henger részei", "a": ["bélsugár", "bélszövet"]}, {"id": "p2-18", "n": "Ranunculus repens dudvaszár", "a": ["epidermis (kutikulával)", "bélüreg", "parenchyma", "parenchyma", "chlorenchyma"]}, {"id": "p2-19", "n": "Kollaterális nyílt nyaláb", "a": ["parenchyma", "sclerenchyma (nyalábhüvely)", "phloem (rostacső, kísérősejt)", "kambium", "xylem (trachea, tracheida, faparenchyma)", "sclerenchyma (nyalábhüvely)", "parenchyma"]}, {"id": "p2-20", "n": "Zea mays szalmaszár", "a": ["parenchyma", "sclerenchyma", "epidermis (kutikulával)"]}, {"id": "p2-21", "n": "Kollaterális zárt nyaláb", "a": ["parenchyma", "sclerenchyma (nyalábhüvely)", "phloem (rostacső, kísérősejt)", "xylem (trachea, tracheida, faparenchyma)", "szakadásos üreg", "sclerenchyma (nyalábhüvely)", "parenchyma"]}, {"id": "p2-23", "n": "Ilex aquifolium levél", "a": ["színi epidermis", "mezofillum", "fonáki epidermis"]}, {"id": "p2-25", "n": "Dorziventrális levél szerkezete", "a": ["színi epidermisz", "(lemezes) collenchyma", "kutikula", "oszlopos chlorenchyma", "sclerenchyma", "xylem", "kambium (!)", "szivacsos chlorenchyma", "phloem", "sclerenchyma", "kutikula", "fonáki epidermisz", "(sarkos) collenchyma"]}, {"id": "p2-26", "n": "Unifaciális levél (Iris)", "a": ["„színi” oldal", "„fonáki” oldal"]}, {"id": "p2-27", "n": "Unifaciális levél (Iris) metszet", "a": ["sztómák", "chlorenchyma", "sclerenchyma", "parenchyma", "„színi” epidermis", "kollaterális zárt nyalábok", "mezofillum", "sztómák", "„fonáki” epidermisz"]}, {"id": "p2-29", "n": "Pinus nigra tűlevél", "a": ["„fonáki” oldal", "„színi” oldal"]}, {"id": "p2-31", "n": "Tűlevél szerkezete", "a": ["endodermisz", "epidermisz", "„fonáki” oldal", "mezofillum", "„központi henger”", "gyantajárat", "sztóma", "légudvar", "sclerenchyma", "„színi” oldal"]}, {"id": "p2-33", "n": "Tűlevél: központi henger", "a": ["sclerenchyma", "endodermisz", "phloem", "transzfúziós szövet", "kambium", "kollaterális nyílt nyaláb", "xylem"]}, {"id": "p3-03", "n": "A szár másodlagos vastagodása", "a": ["interfaszcikuláris kambium", "kambiumgyűrű", "faszcikuláris kambium"]}, {"id": "p3-04", "n": "Tilia-típusú szárvastagodás", "a": ["elsődleges háncs", "kambiumgyűrű", "másodlagos háncs", "másodlagos fa", "elsődleges fa"]}, {"id": "p3-06", "n": "Tilia-típusú szárvastagodás (évek)", "a": ["kambium", "másodéves phloem", "elsőéves phloem", "másodéves xylem", "elsőéves xylem"]}, {"id": "p3-07", "n": "Tilia cordata ág", "a": ["periderma", "elsődleges kéreg", "bélszövet", "fatest", "háncstest", "kambiumgyűrű"]}, {"id": "p3-08", "n": "Szórt likacsú fatest", "a": ["bélszövet", "háncstest", "fatest", "bélsugártölcsér", "bélsugár", "elsődleges kéreg", "periderma", "kambiumgyűrű"]}, {"id": "p3-09", "n": "Szórt likacsú fatest – évgyűrű", "a": ["bélszövet", "háncstest", "fatest", "korai pászta", "kései pászta", "elsődleges kéreg", "évgyűrű-határ", "periderma", "kambiumgyűrű"]}, {"id": "p3-16", "n": "A termés részei", "a": ["exokarpium (külső epidermisz)", "perikarpium", "mezokarpium (mezofillum)", "endokarpium (belső epidermisz)", "termésüreg", "mag"]}, {"id": "p3-18", "n": "Cseresznye termés", "a": ["terméshéj (exokarpium)", "termésfal (perikarpium)", "terméshús (mezokarpium)", "csontár (endokarpium)", "mag"]}, {"id": "p3-20", "n": "Csonthéjas termés részei", "a": ["exokarpium", "mezokarpium", "perikarpium", "embrió (sziklevél)", "endokarpium", "maghéj", "szekunder endospermium", "gyököcske", "endokarpium", "rügyecske", "sziklevél", "csontár", "mag"]}, {"id": "p3-22", "n": "Prunus avium termés metszet", "a": ["exokarpium (kutikula, epidermisz)", "mezokarpium (parenchima)", "szállítónyaláb", "endokarpium (kősejtek)"]}, {"id": "p3-24", "n": "Ikerkaszat (édeskömény)", "a": ["résztermések", "karpofor (terméstartó)"]}, {"id": "p3-26", "n": "Foeniculum vulgare termés metszet", "a": ["szállítónyalábok", "maghéj", "endospermium", "mag", "illóolajjáratok", "embrió (sziklevél)", "perikarpium"]}, {"id": "p3-28", "n": "Foeniculum termésfal", "a": ["maghéj", "szállítónyaláb", "szekunder endospermium", "illóolajjárat", "endokarpium", "exokarpium", "mezokarpium"]}];
+const PREP=[["Allium cepa", "vöröshagyma", "G", "Amaryllidaceae", "sejt és sejtmag vizsgálata", "bőrszövet-nyúzat húsos allevélről, hematoxilinnel festve"], ["Helianthus annuus", "napraforgó", "Th", "Asteraceae", "centrifugális sejtfalvastagodás vizsgálata pollenszemeken", "pollenszemek vízben lefedve"], ["Cedrus atlantica", "atlasz-cédrus", "MM", "Pinaceae", "légzsákos (szélporozta) pollen vizsgálata", ""], ["Solanum tuberosum", "burgonya", "Th (G)", "Solanaceae", "egyszerű, excentrikus és félig összetett keményítőszemcsék vizsgálata", "kaparék ággumóból, jódkálium-festés, vízben lefedve"], ["Ranunculus repens", "kúszó boglárka", "H", "Ranunculaceae", "kétszikű lágy szár, kollaterális nyílt nyalábok", "dudvaszár-keresztmetszet, hematoxilin"], ["Zea mays", "kukorica", "Th", "Poaceae", "egyszikű lágy szár, kollaterális zárt nyalábok", "szalmaszár-keresztmetszet, hematoxilin"], ["Ilex aquifolium", "magyal", "M", "Aquifoliaceae", "dorziventrális (bifaciális) levél szerkezete", "levél-keresztmetszet, hematoxilin"], ["Iris germanica", "kék nőszirom", "G", "Iridaceae", "unifaciális levél szerkezete", "levél-keresztmetszet, hematoxilin"], ["Pinus nigra", "feketefenyő", "MM", "Pinaceae", "tűlevél szöveti szerkezete", "tűlevél-keresztmetszet, hematoxilin"], ["Tilia cordata", "kislevelű hárs", "MM", "Malvaceae", "szórt likacsú fatest, Tilia-típusú szárvastagodás", "ág-keresztmetszet, hematoxilin"], ["Prunus avium", "cseresznye", "MM", "Rosaceae", "csonthéjas termés szöveti szerkezete", "fiatal csonthéjas termés keresztmetszete, hematoxilin"], ["Foeniculum vulgare", "édeskömény", "Th (H)", "Apiaceae", "ikerkaszat termés szöveti szerkezete", "termés-keresztmetszet"]].map(a=>({l:a[0],h:a[1],ef:a[2],f:a[3],c:a[4],m:a[5]}));
+const MKKEEP=['p1-03', 'p1-06', 'p2-19', 'p2-20', 'p2-21', 'p2-25', 'p2-27', 'p2-31', 'p2-33', 'p3-07', 'p3-09', 'p3-22', 'p3-26', 'p3-28'];MK.splice(0,MK.length,...MK.filter(x=>MKKEEP.includes(x.id)));
+const PKEEP=['Allium cepa','Ranunculus repens','Zea mays','Ilex aquifolium','Iris germanica','Pinus nigra','Tilia cordata','Prunus avium','Foeniculum vulgare'];PREP.splice(0,PREP.length,...PREP.filter(x=>PKEEP.includes(x.l)));
+const mkOf=id=>MK.find(x=>x.id===id);
+const mkImg=p=>'<div class="zoom" title="Koppints a nagyításhoz"><img src="'+legacyAssetBase+'mk/'+p.id+'.jpg" alt="'+esc(p.n)+'" onerror="this.parentElement.textContent=\'Az eredeti mikroszkópos kép jelenleg nem elérhető.\'"></div>';
+const mkAll=[...new Set(MK.flatMap(x=>x.a))];
+const pn=x=>x.l+' ('+x.h+')';
+const GM=[
+()=>{const p=S.mkp&&mkOf(S.mkp)?mkOf(S.mkp):R(MK);const i=Math.floor(Math.random()*p.a.length),c=p.a[i];
+ const same=sh(p.a.filter(x=>x!==c&&!overlap(x,c))).slice(0,2);const d=[...new Set([...same,...pickD(mkAll.filter(x=>!p.a.includes(x)),3,c,true)])].filter(x=>x!==c);
+ return mk('Mi a(z) '+(i+1)+'. számmal jelölt rész?',c,d,'Ábra: <b>'+esc(p.n)+'</b>',mkImg(p)+'<div class="mut" style="font-size:14px">'+esc(p.n)+'</div>')},
+()=>{const x=R(PREP);return mk('Melyik növényből készült ez a preparátum?',pn(x),sh(PREP.filter(y=>y!==x)).slice(0,3).map(pn),prepExp(x),'<div class="desc">'+esc(x.c)+(x.m?'<br>'+esc(x.m):'')+'</div>')},
+()=>{const x=R(PREP);return mk('Mi volt a vizsgálat célja: '+esc(pn(x))+'?',x.c,sh(PREP.filter(y=>y!==x).map(y=>y.c)).slice(0,3),prepExp(x))},
+()=>{const x=R(PREP.filter(y=>y.m));return mk('Hogyan készült a preparátum: '+esc(pn(x))+'?',x.m,pickD(PREP.filter(y=>y.m&&y!==x).map(y=>y.m),3,x.m),prepExp(x))},
+()=>{const x=R(PREP);return mk('Melyik családba tartozik: '+esc(pn(x))+'?',x.f,pickD([...new Set(PREP.map(y=>y.f))],3,x.f),prepExp(x))},
+()=>{const x=R(PREP);const mine=codes(x.ef);return mk('Milyen életformájú: '+esc(pn(x))+'?',x.ef,pickD(EF.filter(c=>!mine.includes(c)),3,x.ef),prepExp(x))}
+];
+function prepExp(x){return '<b>'+esc(x.l)+'</b> – '+esc(x.h)+' · '+esc(x.f)+' · '+esc(x.ef)+'<br>Cél: '+esc(x.c)+(x.m?'<br>Mód: '+esc(x.m):'')}
+const mnorm=s=>norm(s).replace(/[„”"'!.,]/g,'').replace(/sz/g,'s').replace(/ch/g,'k').replace(/ph/g,'f').replace(/th/g,'t').replace(/c/g,'k').replace(/y/g,'i').replace(/x/g,'ks').replace(/-/g,'').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+function typedOk(inp,ans){const n=mnorm(inp);if(!n)return false;const base=ans.replace(/\([^)]*\)/g,' ');const par=(ans.match(/\(([^)]*)\)/)||[])[1]||'';
+ const vars=[ans,base,ans.replace(/[()]/g,' ')].concat(base.trim()?[]:[par]).map(mnorm).filter(Boolean);
+ return vars.some(v=>v===n||lev(v,n)<=(v.length>=8?2:1))}
+let MV=null;
+function newMK(){const p=S.mkp&&mkOf(S.mkp)?mkOf(S.mkp):R(MK);const u=[...new Set(p.a)];
+ const opts=[...u,...sh(mkAll.filter(x=>!u.includes(x)&&!u.some(y=>overlap(x,y)))).slice(0,Math.max(3,8-u.length))].sort((a,b)=>a.localeCompare(b,'hu'));
+ MV={p,opts};const typed=S.mk==='t';
+ $('#out').innerHTML='<div class="card"><div class="bar"><span><b>'+esc(p.n)+'</b> – '+(typed?'írd be':'válaszd ki')+', mi a számmal jelölt rész</span><span id="mvS"></span></div>'+mkImg(p)+p.a.map((a,i)=>'<div class="mrow"><label for="mv'+i+'"><span class="num">'+(i+1)+'</span></label>'+(typed?'<input class="tx" id="mv'+i+'" autocomplete="off" autocapitalize="off" spellcheck="false">':'<select id="mv'+i+'"><option value="">– válassz –</option>'+opts.map((x,j)=>'<option value="'+j+'">'+esc(x)+'</option>').join('')+'</select>')+'<div class="sol" id="mvs'+i+'"></div></div>').join('')+'<div class="row"><button class="btn" id="bMv">Ellenőrzés</button><button class="btn alt" id="bMn">Új ábra</button></div>'+(typed?'<p class="note">Elírást (pl. szklerenchima / sclerenchyma) és a zárójeles rész elhagyását elfogadja.</p>':'')+'</div>';
+ bindZoom();
+ $('#bMv').onclick=()=>{let g=0;p.a.forEach((a,i)=>{const el=$('#mv'+i);const ok=typed?typedOk(el.value,a):(el.value!==''&&opts[+el.value]===a);if(ok)g++;el.classList.toggle('ok',ok);el.classList.toggle('no',!ok);$('#mvs'+i).innerHTML=ok?'':'Helyes: <b>'+esc(a)+'</b>'});$('#mvS').textContent=g+' / '+p.a.length+' jó'};
+ $('#bMn').onclick=newMK}
+function bindZoom(){document.querySelectorAll('.zoom').forEach(z=>z.onclick=()=>z.classList.toggle('big'))}
+// UI
+const sF=$('#sFam');
+function fillFam(){const extra=S.tab==='fam'?[]:[...new Set(P.map(p=>p.f).filter(n=>!FN.includes(n)))].sort();
+ sF.innerHTML='<option value="">Összes család</option>'+FN.map(n=>'<option value="'+n+'">'+esc(n)+'</option>').join('')+(extra.length?'<optgroup label="Egyéb családok">'+extra.map(n=>'<option value="'+n+'">'+esc(n)+'</option>').join('')+'</optgroup>':'');
+ if(![...sF.options].some(o=>o.value===S.fam))S.fam='';sF.value=S.fam}
+const vis=(id,on)=>{$(id).hidden=!on};
+let morphologyMounted = false;
+function go(){
+ const morphology = S.tab==='morf';
+ const panel = $('#mate-morfologia');
+ panel.hidden = !morphology;
+ $('#out').hidden = morphology;
+ $('#set').hidden = morphology;
+ $('#set').style.display = morphology ? 'none' : '';
+ $('.legend').hidden = morphology;
+ if (morphology) {
+  document.querySelectorAll('nav button').forEach(button=>button.setAttribute('aria-selected',button.dataset.t==='morf'));
+  if (morphologyMounted) Morfologia.render();
+  else {
+   Morfologia.mount(panel,FAM);
+   morphologyMounted = true;
+  }
+  save();
+  return;
+ }
+document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+ fillFam();const t=S.tab;vis('#lFam',t!=='zh'&&t!=='mk');vis('#lCnt',t==='fam'||t==='pl'||(t==='mk'&&S.mk==='q'));vis('#lFld',t==='mt');vis('#lZh',t==='zh');vis('#lNm',t!=='zh'&&t!=='mk');vis('#lMk',t==='mk');vis('#lMkp',t==='mk');
+ if(t==='mt')startMatch();else if(t==='nt')renderNotes();else if(t==='zh'){S.zh==='2'?newT2():newT1()}else if(t==='mk'){S.mk==='q'?start():newMK()}else start();save()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;go()});
+sF.onchange=()=>{S.fam=sF.value;go()};
+$('#sCnt').value=S.cnt;$('#sCnt').onchange=e=>{S.cnt=e.target.value;go()};
+$('#sNm').value=S.nm;$('#sNm').onchange=e=>{S.nm=e.target.value;if(S.tab==='mt')renderMatch();else if(S.tab==='nt')renderNotes();else go()};
+if(!FLD[S.fld])S.fld='tt';$('#sFld').value=S.fld;$('#sFld').onchange=e=>{S.fld=e.target.value;go()};
+$('#sMkp').innerHTML='<option value="">Véletlen ábra</option>'+MK.map(x=>'<option value="'+x.id+'">'+esc(x.n)+'</option>').join('');if(!S.mk)S.mk='v';$('#sMk').value=S.mk;$('#sMk').onchange=e=>{S.mk=e.target.value;go()};$('#sMkp').value=S.mkp||'';$('#sMkp').onchange=e=>{S.mkp=e.target.value;go()};
+$('#sZh').value=S.zh;$('#sZh').onchange=e=>{S.zh=e.target.value;go()};
+go();
+}
+</script>
+
+
+</body></html>
