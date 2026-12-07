@@ -23,8 +23,10 @@ const FogalomKviz = (() => {
     }
     return list;
   };
-  const state={mode:'mixed',pool:[],index:0,correct:0,current:null,chosen:null};
+  const state={mode:'mixed',format:'choice',pool:[],index:0,correct:0,current:null,chosen:null,written:[],draft:''};
   const pageSize=10;
+  const fullCredit=0.5;
+  const partialCredit=0.25;
   const escape = value => value.replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   })[char]);
@@ -60,16 +62,68 @@ const FogalomKviz = (() => {
     state.pool=shuffle(entries);
     state.index=0;
     state.correct=0;
+    state.written=[];
+    state.draft='';
     state.direction= Math.random()<.5?'term':'definition';
     next();
   }
 
   function next() {
     state.chosen=null;
+    state.draft='';
     if(state.index>=pageSize){state.current=null;return;}
     const direction=state.mode==='mixed'
       ? (state.index%2 ? (state.direction==='term'?'definition':'term') : state.direction) : state.mode;
     state.current=build(state.pool[state.index],direction);
+  }
+
+  function writeScore(answer,expected) {
+    const normalizeWritten=value=>comparable(value).normalize('NFD').replace(/\p{Diacritic}/gu,'');
+    return answer.trim() && normalizeWritten(answer)===normalizeWritten(expected) ? fullCredit : 0;
+  }
+
+  function totalWritten() {
+    return state.written.reduce((sum,row)=>sum+writtenPoints(row),0);
+  }
+
+  const writtenPoints = row => row.exact || row.selfScore;
+  const formatScore = number => number.toLocaleString('hu');
+  const scoreLabel = (score,max) => formatScore(score)+' / '+formatScore(max)+' pont';
+  const questionText = question => question.direction==='term' ? question.entry.definition : question.entry.label;
+
+  function writtenSummary() {
+    return '<h3 tabindex="-1" id="term-quiz-summary">Beírós kör összegzése</h3>'+
+      '<p id="term-written-score" role="status">'+scoreLabel(totalWritten(),pageSize*fullCredit)+'</p>'+
+      '<p class="note">A mintával egyező válasz '+formatScore(fullCredit)+' pontot ér. A többi kitöltött válasznál te jelölheted, hogy részben vagy teljesen helyes volt.</p>'+
+      state.written.map((row,i)=>{
+        const {question,answer,exact,selfScore}=row;
+        const blank=!answer.trim();
+        const model=question.direction==='term'?question.answer:question.entry.answer;
+        const explanation=exact?'Egyezik a minta szövegével.':
+          blank?'Üres válasz.':'Eltér a minta szövegétől. A tartalmi egyezést itt te értékeled.';
+        return '<article class="written-review"><h4>'+ (i+1)+'. '+escape(questionText(question))+'</h4>'+
+          '<div class="written-comparison"><div><strong>A válaszod</strong><p>'+
+          escape(blank?'—':answer)+'</p></div><div><strong>Forrás szerinti válasz</strong><p>'+
+          escape(model)+'</p></div></div><p class="note">'+escape(explanation)+' · '+
+          escape(question.entry.source)+' · '+question.entry.line+'. sor</p>'+
+          (!exact && !blank?'<fieldset class="written-rating"><legend>Értékeld a válaszod</legend>'+
+            [[0,'Nem volt jó'],[partialCredit,'Közel jó volt'],[fullCredit,'Teljesen jó volt']].map(([value,label])=>
+              '<label><input type="radio" name="term-rating-'+i+'" data-term-rating="'+i+'" value="'+value+'"'+
+              (selfScore===value?' checked':'')+'> '+label+' ('+formatScore(value)+' pont)</label>').join('')+
+            '</fieldset>':'')+
+          '<strong class="written-points" id="term-points-'+i+'">'+scoreLabel(writtenPoints(row),fullCredit)+
+          '</strong></article>';
+      }).join('')+'<button type="button" class="btn" id="term-quiz-restart">Új kör</button>';
+  }
+
+  function writtenQuestion(current) {
+    return '<p class="note">'+(state.index+1)+' / '+pageSize+' kérdés</p>'+
+      '<h3 tabindex="-1" id="term-quiz-question">'+(current.direction==='term'?
+        'Melyik fogalomhoz tartozik a leírás?':'Írd le a fogalom jelentését')+'</h3>'+
+      '<p>'+escape(questionText(current))+'</p>'+
+      '<form id="term-written-form"><label>A válaszod <textarea class="tx" id="term-written-answer" rows="3" maxlength="1600">'+
+      escape(state.draft)+'</textarea></label><div class="row"><button class="btn" type="submit">'+
+      (state.index+1===pageSize?'Összegzés':'Következő kérdés')+'</button></div></form>';
   }
 
   function mount(out) {
@@ -79,11 +133,15 @@ const FogalomKviz = (() => {
 
   function render(out) {
     const {index,current,chosen,correct}=state;
+    const written=state.format==='written';
     const typeLabels={mixed:'Vegyes',term:'Leírásból fogalom',definition:'Fogalomból leírás'};
     const options=Object.entries(typeLabels).map(([value,label])=>'<option value="'+value+'"'+(state.mode===value?' selected':'')+'>'+label+'</option>').join('');
     out.innerHTML='<section class="card term-quiz"><h2>Fogalomgyakorló</h2>'+
+      '<label>Válaszadás <select id="term-quiz-format"><option value="choice">Feleletválasztós</option>'+
+      '<option value="written"'+(written?' selected':'')+'>Beírós</option></select></label> '+
       '<label>Gyakorlás iránya <select id="term-quiz-mode">'+options+'</select></label>'+
-      (current ? '<p class="note">'+(index+1)+' / '+pageSize+' kérdés · '+correct+' helyes</p>'+
+      (written ? (current ? writtenQuestion(current) : writtenSummary()) :
+      current ? '<p class="note">'+(index+1)+' / '+pageSize+' kérdés · '+correct+' helyes</p>'+
         '<h3 tabindex="-1" id="term-quiz-question">'+(current.direction==='term'?'Melyik fogalomhoz tartozik a leírás?':'Melyik a helyes leírás?')+'</h3>'+
         '<p>'+escape(current.direction==='term'?current.entry.definition:current.entry.label)+'</p>'+
         '<div class="opts">'+current.choices.map((choice,i)=>'<button type="button" class="opt" data-term-choice="'+i+'"'+
@@ -94,6 +152,9 @@ const FogalomKviz = (() => {
           '. sor</p></div><div class="row"><button type="button" class="btn" id="term-quiz-next">'+(index+1===pageSize?'Eredmény':'Következő kérdés')+'</button></div>':'')
         : '<p role="status"><strong>'+correct+' / '+pageSize+' helyes válasz</strong></p><button type="button" class="btn" id="term-quiz-restart">Új kör</button>')+
       '</section>';
+    out.querySelector('#term-quiz-format').onchange=event=>{
+      state.format=event.target.value;start(state.mode);render(out);out.querySelector('#term-quiz-format').focus();
+    };
     out.querySelector('#term-quiz-mode').onchange=event=>{
       start(event.target.value);render(out);out.querySelector('#term-quiz-mode').focus();
     };
@@ -107,7 +168,24 @@ const FogalomKviz = (() => {
     if(advance)advance.onclick=()=>{state.index++;next();render(out);out.querySelector('#term-quiz-question, #term-quiz-restart').focus();};
     const restart=out.querySelector('#term-quiz-restart');
     if(restart)restart.onclick=()=>{start(state.mode);render(out);out.querySelector('#term-quiz-question').focus();};
+    const form=out.querySelector('#term-written-form');
+    if(form){
+      const input=form.querySelector('textarea');
+      input.oninput=()=>{state.draft=input.value;};
+      form.onsubmit=event=>{
+        event.preventDefault();
+        state.written.push({question:current,answer:input.value,exact:writeScore(input.value,current.answer),selfScore:0});
+        state.index++;next();render(out);
+        out.querySelector('#term-quiz-question, #term-quiz-summary').focus();
+      };
+    }
+    out.querySelectorAll('[data-term-rating]').forEach(option=>option.onchange=()=>{
+      const index=Number(option.dataset.termRating);
+      state.written[index].selfScore=Number(option.value);
+      out.querySelector('#term-points-'+index).textContent=scoreLabel(writtenPoints(state.written[index]),fullCredit);
+      out.querySelector('#term-written-score').textContent=scoreLabel(totalWritten(),pageSize*fullCredit);
+    });
   }
 
-  return {mount, build, entries};
+  return {mount, build, entries, writeScore};
 })();
