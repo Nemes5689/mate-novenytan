@@ -39,6 +39,14 @@ const Jellemzes = (() => {
       ? 'Nem őshonos Magyarországon' : 'Honosság nincs megadva';
   }
 
+  function provenance(s) {
+    // A fajlista első négy tétele leírással indul, a platánnál csak a hibrid jelleg szerepel.
+    if (!s || s.number <= 4) return unavailable;
+    const line = s.descriptionOriginal.find(value => !value.trim().startsWith('('))?.trim();
+    if (!line || line === 'hibrid faj') return unavailable;
+    return line.replace(/^őshonos,?\s+/i, '').replace(/,?\s+adventív( faj)?$/i, '') || unavailable;
+  }
+
   function registerLegacy(plants) {
     for (const p of plants) {
       const match = getSpecies(p);
@@ -81,23 +89,24 @@ const Jellemzes = (() => {
       rows[10]=gymnosperm ? 'Valódi virágzat helyett a szaporítóképleteket lásd a 8. pontban.' : 'Nem alkalmazható.';
       rows[12]=gymnosperm ? 'Valódi termés helyett magok. '+anatomicalText(s,'seeds') : 'Nem alkalmazható: nincs valódi termés.';
     }
-    rows[13]=origin(s)+(s.originEvidence ? ' · '+s.originEvidence : s.legacyOrigin===0 || s.legacyOrigin===1 ? ' · Eredeti alkalmazás adata' : '');
+    rows[13]=provenance(s);
     rows[14]=(s.recognition?.length ? s.recognition : [...new Set(Object.values(s.traits).flat())].slice(0,2)).join(' · ') || unavailable;
     return rows;
   }
 
-  function listRows(rows) {
+  function listRows(rows, isSpecies=false) {
     const gymnosperm=rows[2]==='Nyitvatermő';
-    const specialLabels={7:'Szaporítóképletek felépítése',9:'Tobozpikkelyek és kapcsolódó képletek',
-      10:'A szaporítóképletek elrendeződése',12:'Magok és maghéj'};
-    return '<ol class="profile-fields">'+rows.map((value,i)=>'<li><strong>'+((gymnosperm && specialLabels[i]) || labels[i])+
+    const specialLabels=gymnosperm ? {7:'Szaporítóképletek felépítése',9:'Tobozpikkelyek és kapcsolódó képletek',
+      10:'A szaporítóképletek elrendeződése',12:'Magok és maghéj'} : {};
+    if (isSpecies) specialLabels[13]='Származási hely';
+    return '<ol class="profile-fields">'+rows.map((value,i)=>'<li><strong>'+(specialLabels[i] || labels[i])+
       '</strong><div>'+escape(value)+'</div></li>').join('')+'</ol>';
   }
 
   function speciesProfile(s) {
     if (!s) return '';
     return '<details class="species-profile"><summary>Faj jellemzése 15 szempont szerint</summary>'+
-      listRows(speciesRows(s))+'<p class="note">Forrás · '+escape(s.sourceFile)+' · '+s.number+'. bejegyzés</p></details>';
+      listRows(speciesRows(s),true)+'<p class="note">Forrás · '+escape(s.sourceFile)+' · '+s.number+'. bejegyzés</p></details>';
   }
 
   function familyProfile(name, legacyFamily) {
@@ -146,5 +155,5 @@ const Jellemzes = (() => {
     root.querySelector('#txt-count').textContent=count+' találat';
   }
 
-  return {getSpecies, registerLegacy, speciesRows, speciesProfile, familyProfile, extraCards, filterCards};
+  return {provenance, getSpecies, registerLegacy, speciesRows, speciesProfile, familyProfile, extraCards, filterCards};
 })();
